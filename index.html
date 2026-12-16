@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCCOE Smart Campus & Timetable Hub | FY B.Tech CTPS Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            pccoe: {
+              cyan: '#0099D8',
+              sky: '#00B4EE',
+              navy: '#0B2545',
+              deep: '#071A33',
+              gold: '#F59E0B',
+              amber: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .glass-dark {
+      background: rgba(11, 37, 69, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #071A33 0%, #0B2545 45%, #006EA6 100%);
+    }
+
+    .card-hover {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -8px rgba(11, 37, 69, 0.14);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background: currentColor;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes slideInToast {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInToast 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0099D8; }
+
+    .nav-item-active {
+      background: linear-gradient(90deg, #0099D8 0%, #0284c7 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px -4px rgba(0, 153, 216, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-pccoe-cyan selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Global Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-auto"></div>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 1: LOGIN & LANDING PAGE (LARGE 180px PCCOE LOGO)
+  ===================================================================== -->
+  <section id="login-view" class="min-h-screen hero-gradient relative flex flex-col justify-between overflow-hidden">
+    <div class="absolute inset-0 opacity-20 pointer-events-none">
+      <img
+        src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=80"
+        alt="PCCOE Engineering Campus"
+        class="w-full h-full object-cover"
+        onerror="this.style.display='none'"
+      />
+      <div class="absolute inset-0 bg-gradient-to-br from-pccoe-deep/90 via-pccoe-navy/85 to-pccoe-cyan/60"></div>
+    </div>
+
+    <header class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
+      <span id="login-sync-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-sky-100 border border-white/20">
+        <span class="w-2 h-2 rounded-full bg-amber-400 relative live-dot"></span>
+        Connecting Cloud...
+      </span>
+      <div class="flex items-center gap-2">
+        <button onclick="openApisModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-pccoe-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Live APIs &amp; Firebase
+        </button>
+        <button onclick="toggleSound()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer" title="Toggle Sound Effects">
+          <svg class="w-4 h-4 sound-icon-on" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <svg class="w-4 h-4 sound-icon-off hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Hero Column: LARGE 180px PCCOE SVG Logo -->
+      <div class="lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start">
+        <div class="animate-float mb-5 drop-shadow-[0_18px_35px_rgba(0,153,216,0.45)]" id="hero-logo-slot"></div>
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-pccoe-gold/20 text-amber-300 border border-pccoe-gold/40 mb-3">
+          Academic Year 2026–2027 • All 18 Divisions (A–R) • W.E.F 01/12/2026
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-3">
+          PCCOE Smart Campus <span class="text-sky-300">&amp; Timetable Hub</span>
+        </h1>
+        <p class="text-sky-100/90 text-sm sm:text-base max-w-xl mb-6 leading-relaxed">
+          Official FY B.Tech (AS&amp;H) CTPS digital portal for Pimpri Chinchwad College of Engineering, Pune. Powered by the complete 18-division Master Timetable, real-time room occupancy, smart batch filtering, faculty tracking, and Firebase cloud sync.
+        </p>
+
+        <div id="login-weather-badge" class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl glass-dark text-white text-xs sm:text-sm">
+          <svg class="w-5 h-5 text-pccoe-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span>Loading Nigdi, Pune campus weather...</span>
+        </div>
+      </div>
+
+      <!-- Right Login Card -->
+      <div class="lg:col-span-6 w-full max-w-md mx-auto">
+        <div class="glass-panel rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/60">
+          <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6">
+            <button id="role-tab-student" onclick="switchLoginRole('student')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-pccoe-navy text-white shadow cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+              Student Login
+            </button>
+            <button id="role-tab-teacher" onclick="switchLoginRole('teacher')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-pccoe-navy cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              Teacher Login
+            </button>
+          </div>
+
+          <div class="mb-5">
+            <h2 id="login-card-title" class="font-display text-2xl font-extrabold text-pccoe-navy">Student Portal Access</h2>
+            <p id="login-card-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Enter your 9 or 10 character alphanumeric PCCOE PRN to sync your division, batch &amp; marks.</p>
+          </div>
+
+          <form id="prn-login-form" onsubmit="handlePrnSubmit(event)" class="space-y-4">
+            <div>
+              <label for="prn-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                PRN Number (9–10 Alphanumeric Characters)
+              </label>
+              <div class="relative">
+                <input
+                  id="prn-input"
+                  type="text"
+                  maxlength="10"
+                  autocomplete="off"
+                  placeholder="e.g. 126B1N0045"
+                  class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-pccoe-cyan focus:ring-4 focus:ring-pccoe-cyan/15 outline-none font-mono text-base font-bold uppercase tracking-wider text-pccoe-navy transition"
+                />
+                <span id="prn-char-count" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">0/10</span>
+              </div>
+              <p id="prn-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-[11px] font-semibold text-slate-500">Quick Demo:</span>
+              <button type="button" onclick="fillDemoPrn('126B1N0045', 'student')" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-pccoe-cyan hover:bg-sky-100 border border-sky-200 transition cursor-pointer">126B1N0045 (Div N • B3)</button>
+              <button type="button" onclick="fillDemoPrn('FAC2026SSM', 'teacher')" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition cursor-pointer">FAC2026SSM (SSM)</button>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-pccoe-navy via-sky-800 to-pccoe-cyan hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-lg shadow-pccoe-cyan/25 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Continue to Portal</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </form>
+
+          <div class="mt-6 pt-5 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Dept. of AS &amp; H • Sem-I Master Timetable</span>
+            <span class="font-semibold text-pccoe-cyan">Firebase Sync</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 pb-5 pt-2 text-center text-xs text-sky-200/75">
+      Timetable Coordinator: <strong class="text-white">Mr. B. S. Sanap (BSS)</strong> • Academic Coordinator AS&amp;H: <strong class="text-white">Dr. Priya P. Joshi (PPJ)</strong> • HOD AS&amp;H: <strong class="text-white">Dr. Leena Sharma</strong>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 2: FIRST-TIME ONBOARDING SCREEN
+  ===================================================================== -->
+  <section id="onboarding-view" class="hidden min-h-screen hero-gradient items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-8 border border-white/60">
+      <div class="flex items-center gap-3 mb-5">
+        <div id="onboarding-logo-slot" class="shrink-0"></div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pccoe-cyan">First-Time Cloud Profile Setup</span>
+          <h2 id="onboarding-title" class="font-display text-xl font-extrabold text-pccoe-navy">Complete Your Profile</h2>
+          <p class="text-xs text-slate-500">PRN: <span id="onboarding-prn-badge" class="font-mono font-bold text-pccoe-navy"></span> — Saved permanently across all devices.</p>
+        </div>
+      </div>
+
+      <!-- Student Onboarding Form -->
+      <form id="student-onboarding-form" onsubmit="saveStudentOnboarding(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+          <input id="stu-onb-name" type="text" required placeholder="e.g. Aarav Deshmukh" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-pccoe-cyan outline-none text-sm font-medium" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Division (All 18 FY Divisions A–R)</label>
+            <select id="stu-onb-div" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-pccoe-cyan outline-none text-sm font-semibold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Practical Batch (1, 2, or 3)</label>
+            <select id="stu-onb-batch" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-pccoe-cyan outline-none text-sm font-semibold bg-white">
+              <option value="1">Batch 1</option>
+              <option value="2">Batch 2</option>
+              <option value="3" selected>Batch 3</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="cancelOnboarding()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50 cursor-pointer">Back</button>
+          <button type="submit" class="flex-1 py-2.5 px-5 rounded-xl bg-pccoe-cyan hover:bg-sky-600 text-white font-bold text-sm shadow-md cursor-pointer">Save &amp; Enter Student Hub</button>
+        </div>
+      </form>
+
+      <!-- Teacher Onboarding Form -->
+      <form id="teacher-onboarding-form" onsubmit="saveTeacherOnboarding(event)" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Faculty Full Name</label>
+            <input id="tea-onb-name" type="text" required placeholder="e.g. Prof. S. S. More" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-pccoe-cyan outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Official Timetable Code (from Master TT)</label>
+            <select id="tea-onb-abbr" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-pccoe-cyan outline-none text-sm font-mono font-bold bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Primary Divisions Taught</label>
+          <div id="tea-onb-divs" class="grid grid-cols-6 gap-1.5 max-h-32 overflow-y-auto p-1"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Subjects Taught (comma-separated)</label>
+          <input id="tea-onb-subjects" type="text" required value="LAUC, CTPS" placeholder="e.g. LAUC, CTPS, DECO" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-pccoe-cyan outline-none text-sm" />
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="cancelOnboarding()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-semibold text-sm hover:bg-slate-50 cursor-pointer">Back</button>
+          <button type="submit" class="flex-1 py-2.5 px-5 rounded-xl bg-pccoe-navy hover:bg-sky-900 text-white font-bold text-sm shadow-md cursor-pointer">Save &amp; Enter Faculty Hub</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: MAIN DASHBOARD (STUDENT & TEACHER)
+  ===================================================================== -->
+  <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-40 bg-pccoe-navy text-white shadow-lg border-b border-white/10">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label="Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div id="nav-logo-slot" class="shrink-0"></div>
+          <div class="min-w-0">
+            <h1 class="font-display font-extrabold text-sm sm:text-base leading-tight truncate">PCCOE Smart Campus</h1>
+            <p id="nav-user-meta" class="text-[11px] text-sky-300 truncate font-medium">Loading...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div id="nav-weather-pill" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-sky-100 border border-white/15">
+            <svg class="w-3.5 h-3.5 text-pccoe-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <span id="nav-weather-text">--°C Pune</span>
+          </div>
+
+          <span id="nav-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 relative live-dot"></span>
+            Cloud Synced
+          </span>
+
+          <button onclick="openApisModal()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 border border-white/15 flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span class="hidden sm:inline">APIs</span>
+          </button>
+
+          <button onclick="toggleSound()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" title="Mute / Unmute Sound">
+            <svg class="w-4 h-4 sound-icon-on" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+            <svg class="w-4 h-4 sound-icon-off hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>
+          </button>
+
+          <button onclick="openEditProfileModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 hover:text-white transition cursor-pointer" title="Edit Profile">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </button>
+
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 hover:text-white text-xs font-bold border border-rose-400/30 transition cursor-pointer">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+      <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+      <!-- Sidebar -->
+      <aside id="dashboard-sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-white border-r border-slate-200 flex flex-col justify-between p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto shrink-0">
+        <div>
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-pccoe-navy to-sky-900 text-white mb-4 shadow-md">
+            <p class="text-[10px] uppercase tracking-wider font-bold text-sky-300" id="sidebar-role-label">Portal</p>
+            <p class="font-display font-bold text-sm truncate mt-0.5" id="sidebar-user-name">--</p>
+            <p class="text-[11px] text-sky-200/90 font-mono mt-0.5" id="sidebar-user-prn">--</p>
+          </div>
+          <nav id="sidebar-nav" class="space-y-1"></nav>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
+          <p class="font-bold text-pccoe-navy">PCCOE AS &amp; H (W.E.F 1/12/26)</p>
+          <p>Coord: Mr. B. S. Sanap (BSS)</p>
+          <p>Acad: Dr. Priya P. Joshi (PPJ)</p>
+          <p>HOD: Dr. Leena Sharma</p>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+        <!-- Live Shift / Absence / Cancellation Banner -->
+        <div id="top-alert-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white p-3.5 sm:px-5 shadow-md flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="p-2 rounded-xl bg-white/20 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Latest Campus Alert</p>
+              <p id="top-alert-text" class="text-xs sm:text-sm font-semibold truncate"></p>
+            </div>
+          </div>
+          <button onclick="switchTab(currentUser.role === 'student' ? 'stu-alerts' : 'tea-timetable')" class="px-3 py-1.5 rounded-xl bg-white text-orange-600 font-bold text-xs shrink-0 hover:bg-amber-50 transition cursor-pointer">
+            View All
+          </button>
+        </div>
+
+        <!-- Hero Banner + Daily Quote API -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div class="xl:col-span-2 relative rounded-3xl overflow-hidden shadow-md min-h-[130px] flex items-end p-5 sm:p-6 hero-gradient text-white">
+            <img
+              src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80"
+              alt="PCCOE Academic Banner"
+              class="absolute inset-0 w-full h-full object-cover opacity-25"
+              onerror="this.style.display='none'"
+            />
+            <div class="relative z-10 w-full">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-300" id="banner-date-text">Today</p>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold mt-0.5" id="banner-welcome-text">Welcome to PCCOE Hub</h2>
+              <p class="text-xs sm:text-sm text-sky-100/90 mt-1" id="banner-sub-text">All 18 FY B.Tech divisions (A–R) synced in real time.</p>
+            </div>
+          </div>
+
+          <!-- DummyJSON Quotes API Card -->
+          <div class="rounded-3xl bg-white border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-pccoe-cyan">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                Daily Inspiration (API)
+              </span>
+              <button onclick="fetchDailyQuote(true)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-pccoe-cyan transition cursor-pointer" title="Refresh Quote">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
+            <p id="quote-text" class="text-xs sm:text-sm font-medium text-slate-700 italic leading-relaxed">"Knowledge brings freedom, and consistent curiosity builds great engineers."</p>
+            <p id="quote-author" class="text-[11px] font-bold text-pccoe-navy mt-2 text-right">— PCCOE Academic Motto</p>
+          </div>
+        </div>
+
+        <!-- Active Tab Workspace -->
+        <div id="tab-content-area" class="min-h-[420px]"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (EXACT 18-DIV MASTER TT + FIREBASE + APIS)
+  ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ===================================================================
+       SELF-HOSTING FIREBASE CONFIG (OPTIONAL)
+       - Inside this preview, Firebase connects automatically!
+       - If you download this file and host it on GitHub Pages / Vercel,
+         create a free Firebase project -> Add Web App -> Enable Anonymous
+         Auth & Firestore -> Paste your config below.
+    =================================================================== */
+     const MY_FIREBASE_CONFIG = {
+  
+       apiKey: "AIzaSyC48A4_ohVukQPitv4fcvTl5pwm58qg_Lo",
+
+       authDomain: "campusplanner-e8fc9.firebaseapp.com",
+
+       projectId: "campusplanner-e8fc9",
+
+       storageBucket: "campusplanner-e8fc9.firebasestorage.app",
+
+       messagingSenderId: "172247403550",
+
+        appId: "1:172247403550:web:e3593b650124e83c32720f"
+    };
+    /* -------------------------------------------------------------------
+       1. CUSTOM INLINE SVG PCCOE CIRCULAR CREST LOGO
+    ------------------------------------------------------------------- */
+    function getPccoeLogoSvg(size = 180) {
+      return `
+      <svg width="${size}" height="${size}" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PCCOE Official Crest">
+        <defs>
+          <radialGradient id="pccoeSky_${size}" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#22C1F5"/>
+            <stop offset="100%" stop-color="#008CC9"/>
+          </radialGradient>
+          <linearGradient id="pccoeFlame_${size}" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#FACC15"/>
+            <stop offset="55%" stop-color="#F97316"/>
+            <stop offset="100%" stop-color="#DC2626"/>
+          </linearGradient>
+          <linearGradient id="pccoeRibbon_${size}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#D4AF37"/>
+            <stop offset="25%" stop-color="#FEF08A"/>
+            <stop offset="50%" stop-color="#FDE047"/>
+            <stop offset="75%" stop-color="#FEF08A"/>
+            <stop offset="100%" stop-color="#CA8A04"/>
+          </linearGradient>
+          <path id="topArc_${size}" d="M 38,155 A 112,112 0 0,1 262,155" />
+        </defs>
+        <circle cx="150" cy="150" r="144" fill="#FFFFFF" stroke="#008CC9" stroke-width="3"/>
+        <circle cx="150" cy="150" r="118" fill="url(#pccoeSky_${size})" stroke="#0B2545" stroke-width="1.5"/>
+        <circle cx="150" cy="150" r="96" fill="none" stroke="#0B2545" stroke-opacity="0.35" stroke-width="1.2"/>
+        <text fill="#0B5563" font-family="Georgia, serif" font-weight="700" font-size="14.2" letter-spacing="0.4">
+          <textPath href="#topArc_${size}" startOffset="50%" text-anchor="middle">PCET's Pimpri Chinchwad College of Engineering</textPath>
+        </text>
+        <g fill="#FFFFFF">
+          <polygon points="72,102 74,107 79,107 75,110 76,115 72,112 68,115 69,110 65,107 70,107"/>
+          <polygon points="84,88 86,93 91,93 87,96 88,101 84,98 80,101 81,96 77,93 82,93"/>
+          <polygon points="99,77 101,82 106,82 102,85 103,90 99,87 95,90 96,85 92,82 97,82"/>
+          <polygon points="116,70 118,75 123,75 119,78 120,83 116,80 112,83 113,78 109,75 114,75"/>
+          <polygon points="184,70 186,75 191,75 187,78 188,83 184,80 180,83 181,78 177,75 182,75"/>
+          <polygon points="201,77 203,82 208,82 204,85 205,90 201,87 197,90 198,85 194,82 199,82"/>
+          <polygon points="216,88 218,93 223,93 219,96 220,101 216,98 212,101 213,96 209,93 214,93"/>
+          <polygon points="228,102 230,107 235,107 231,110 232,115 228,112 224,115 225,110 221,107 226,107"/>
+        </g>
+        <path d="M96,158 L148,144 L150,158 L104,168 Z" fill="#B91C1C"/>
+        <path d="M204,158 L152,144 L150,158 L196,168 Z" fill="#B91C1C"/>
+        <path d="M110,155 L149,138 L149,156 L116,163 Z" fill="#FACC15"/>
+        <path d="M190,155 L151,138 L151,156 L184,163 Z" fill="#EAB308"/>
+        <polygon points="138,85 162,85 156,144 144,144" fill="#B45309"/>
+        <rect x="132" y="76" width="36" height="10" rx="3" fill="#92400E"/>
+        <path d="M150,24 C160,42 172,54 164,74 C159,80 141,80 136,74 C128,54 142,46 150,24 Z" fill="url(#pccoeFlame_${size})"/>
+        <path d="M150,42 C156,52 161,60 156,72 C153,75 147,75 144,72 C139,60 145,53 150,42 Z" fill="#FEF08A"/>
+        <text x="150" y="191" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-weight="900" font-size="36" letter-spacing="2">PCCOE</text>
+        <polygon points="18,198 42,198 34,212 42,226 18,226 28,212" fill="#B49328"/>
+        <polygon points="282,198 258,198 266,212 258,226 282,226 272,212" fill="#B49328"/>
+        <rect x="34" y="196" width="232" height="28" rx="4" fill="url(#pccoeRibbon_${size})" stroke="#A16207" stroke-width="1"/>
+        <text x="150" y="214.5" text-anchor="middle" fill="#1E293B" font-family="Georgia, serif" font-weight="800" font-size="13.2">"Knowledge Brings Freedom"</text>
+        <text x="150" y="239" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="10.2" font-weight="600">Progress Credibility Confidence</text>
+        <text x="150" y="253" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="10.2" font-weight="600">Optimism Excellence</text>
+        <text x="150" y="274" text-anchor="middle" fill="#E0F2FE" font-family="Georgia, serif" font-size="11.5" font-weight="700">Since 1999</text>
+      </svg>`;
+    }
+
+    /* -------------------------------------------------------------------
+       2. UNIQUE WEB AUDIO API SOUND EFFECTS ENGINE
+    ------------------------------------------------------------------- */
+    const SoundFX = (() => {
+      let ctx = null, muted = false;
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+      function tone(freq, start, dur, type = 'sine', vol = 0.14, endFreq = null) {
+        if (muted) return;
+        const c = getCtx(); if (!c) return;
+        const osc = c.createOscillator(), gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + start);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + start + dur);
+        gain.gain.setValueAtTime(0.0001, c.currentTime + start);
+        gain.gain.linearRampToValueAtTime(vol, c.currentTime + start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
+        osc.connect(gain); gain.connect(c.destination);
+        osc.start(c.currentTime + start); osc.stop(c.currentTime + start + dur + 0.02);
+      }
+      return {
+        toggle: () => { muted = !muted; return muted; },
+        login: () => { tone(523.25, 0, 0.13, 'triangle', 0.16); tone(659.25, 0.09, 0.15, 'triangle', 0.16); tone(783.99, 0.18, 0.26, 'sine', 0.18); },
+        logout: () => { tone(587.33, 0, 0.13, 'sine', 0.13); tone(440, 0.11, 0.22, 'sine', 0.12); },
+        click: () => { tone(680, 0, 0.05, 'sine', 0.08, 430); },
+        tab: () => { tone(620, 0, 0.06, 'triangle', 0.08, 760); },
+        save: () => { tone(783.99, 0, 0.1, 'sine', 0.14); tone(1046.5, 0.09, 0.2, 'sine', 0.15); },
+        add: () => { tone(740, 0, 0.1, 'triangle', 0.13); tone(987.77, 0.08, 0.18, 'sine', 0.14); },
+        delete: () => { tone(260, 0, 0.11, 'sawtooth', 0.09); tone(195, 0.1, 0.18, 'sawtooth', 0.09); },
+        cancel: () => { tone(310, 0, 0.12, 'triangle', 0.12); tone(210, 0.11, 0.2, 'triangle', 0.12); },
+        swap: () => { tone(350, 0, 0.18, 'sine', 0.13, 880); tone(880, 0.14, 0.18, 'triangle', 0.13, 520); },
+        todoComplete: () => { tone(784, 0, 0.08, 'sine', 0.13); tone(988, 0.06, 0.08, 'sine', 0.13); tone(1175, 0.12, 0.12, 'sine', 0.14); tone(1568, 0.18, 0.22, 'triangle', 0.15); },
+        notify: () => { tone(880, 0, 0.16, 'sine', 0.14); tone(1318.5, 0.12, 0.26, 'sine', 0.12); },
+        error: () => { tone(200, 0, 0.14, 'sawtooth', 0.09, 160); tone(170, 0.13, 0.16, 'sawtooth', 0.08, 140); },
+        sgpaReveal: () => { tone(523.25, 0, 0.15, 'triangle', 0.15); tone(659.25, 0.1, 0.15, 'triangle', 0.15); tone(783.99, 0.2, 0.18, 'triangle', 0.16); tone(1046.5, 0.3, 0.4, 'sine', 0.18); }
+      };
+    })();
+
+    /* -------------------------------------------------------------------
+       3. EXACT 18-DIVISION (A–R) MONDAY–FRIDAY MASTER TIMETABLE
+    ------------------------------------------------------------------- */
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    const SLOTS = [
+      '9:00-10:00 am',
+      '10:00-11:00 am',
+      '11:10-12:10 pm',
+      '12:10-1:10 pm',
+      '1:10-2:10 pm',
+      '2:10-3:10 pm',
+      '3:10-4:10 pm',
+      '4:10-5:10 pm',
+      '5:10-6:10 pm'
+    ];
+    const SLOT_STARTS = ['9:00', '10:00', '11:10', '12:10', '1:10', '2:10', '3:10', '4:10', '5:10'];
+    const SLOT_ENDS   = ['10:00 am', '11:00 am', '12:10 pm', '1:10 pm', '2:10 pm', '3:10 pm', '4:10 pm', '5:10 pm', '6:10 pm'];
+
+    function formatSlotRange(startSlot, span = 1) {
+      const endIdx = Math.min(startSlot + span - 1, SLOTS.length - 1);
+      return `${SLOT_STARTS[startSlot]}-${SLOT_ENDS[endIdx]}`;
+    }
+
+    const DIV_META = {
+      A: { branch: 'Mech', group: 'A' }, B: { branch: 'Mech', group: 'A' }, C: { branch: 'Mech', group: 'A' },
+      D: { branch: 'E & TC', group: 'A' }, E: { branch: 'E & TC', group: 'A' }, F: { branch: 'E & TC', group: 'A' },
+      G: { branch: 'VLSI', group: 'A' }, H: { branch: 'Civil', group: 'A' }, I: { branch: 'Civil RL', group: 'A' },
+      J: { branch: 'Comp', group: 'B' }, K: { branch: 'Comp', group: 'B' }, L: { branch: 'Comp', group: 'B' },
+      M: { branch: 'Comp', group: 'B' }, N: { branch: 'Comp-R', group: 'B' }, O: { branch: 'IT', group: 'B' },
+      P: { branch: 'IT', group: 'B' }, Q: { branch: 'AI-ML', group: 'B' }, R: { branch: 'AI-ML', group: 'B' }
+    };
+    const DIVISIONS = Object.keys(DIV_META);
+
+    // Compact exact master timetable: [startSlot, span, subject, faculty, room]
+    const MASTER_TT = {
+      Monday: {
+        A: [[0,2,"EG-1/ENG-2/FES-3","AVS/SPG/PPM","9407DH/6504L/9511L"],[2,1,"LAUC","RGT","6409CR"],[3,1,"Lunch","",""],[4,1,"ECH","PPJ","6401CR"],[5,1,"COI","VAG","6401CR"],[6,1,"FES #","PPM",""],[7,1,"ECH #","PPJ",""]],
+        B: [[0,1,"BME #","GSW",""],[1,1,"ECH","PPJ","6405CR"],[2,2,"FES-1/LAUC-2/EG-3","JAG/NS/ADP","9511L/6503T/9407DH"],[4,1,"Lunch","",""],[5,1,"BME","GSW","6304CR"],[6,2,"LAUC-1/LS-2/ENG-3","NGU/RTJ/SPG","6503T/6409CR/6507L"]],
+        C: [[0,1,"EG #","JDG",""],[1,1,"LAUC","MSP","6402CR"],[2,1,"IKS","JSC","6402CR"],[3,1,"Lunch","",""],[4,2,"LAUC-1/EG-2/ECH-3","MSP/JDG/APK","6505L/9407DH/6407L"],[6,2,"EG-1/ECH-2/ENG-3","JDG/APK/JL","9407DH/6407L/6504L"]],
+        D: [[0,2,"ECH-1/LS-2/FEE-3","SKJ/BSS/VVP","6407L/6401CR/6506L"],[2,1,"LAUC","LAS","6501CR"],[3,1,"Lunch","",""],[4,1,"ECH","SKJ","6402CR"],[5,1,"IKS","PSP","6402CR"],[6,1,"Empowerment Hour","",""]],
+        E: [[0,1,"PPS","SVP","6502CR"],[1,1,"LAUC","RGT","6509CR"],[2,1,"ECH","SKJ","6509CR"],[3,1,"Lunch","",""],[4,2,"PPS-1/FEE-2/ENG-3","PNM/KSP/SPG","IOTL/6507L/6504L"],[6,2,"LAUC-1/ENG-2/LAUC-3","DBK/RT/SUP","IOTL/6418L/6505L"]],
+        F: [[0,2,"LAUC-1/ENG-2/ECH-3","SRS/PRP/FSB","6503T/6505L/6408L"],[2,1,"LAUC","SRS","6406CR"],[3,1,"Lunch","",""],[4,1,"COI","PRP","6502CR"],[5,1,"LAUC #","SRS",""],[6,1,"Empowerment Hour","",""]],
+        G: [[0,1,"Empowerment Hour","",""],[1,1,"PPS","VKH","6309CR"],[2,2,"ECH-1/ENG-2/FEE-3","FSB/REG/VVP","6408L/6304CR/6506L"],[4,1,"Lunch","",""],[5,1,"ECH","FSB","6510CR"],[6,1,"LAUC #","MSP",""],[7,1,"FEE #","VVP",""]],
+        H: [[0,1,"Empowerment Hour","",""],[1,1,"EM","PVK","6304CR"],[2,1,"COI","GM","6405CR"],[3,1,"Lunch","",""],[4,1,"ECH","SSS","6405CR"],[5,1,"IKS","SHP","6405CR"],[6,2,"LS-1/EM-2/ECH-3","NS/PVK/SSS","6402CR/9304L/6408L"]],
+        I: [[0,1,"ECE","STM","6409CR"],[1,1,"ECH","RTJ","6409CR"],[2,2,"ECH-1/LAUC-2","RTJ/DBK","6407L/6505L"],[4,1,"Lunch","",""],[5,1,"EM","PVK","6302CR"],[6,1,"IKS","SAS","6302CR"]],
+        J: [[0,1,"DECO #","TD",""],[1,1,"DECO","TD","6510CR"],[2,1,"COI","SHP","6510CR"],[3,1,"Lunch","",""],[4,2,"WDL-1/DECO-2/CTPS-3","RS/TD/TS","5404L/5405L/5308L"],[6,1,"EPH","SKK","6305CR"],[7,1,"EPH #","SKK",""],[8,1,"Empowerment Hour","",""]],
+        K: [[0,1,"EPH #","MRP",""],[1,1,"EPH","MRP","6515CR"],[2,1,"DECO","YCD","6515CR"],[3,1,"Lunch","",""],[4,2,"LAUC-1/WDL-2/DECO-3","SZB/IJ/YCD","6503T/6517L/6518L"],[6,1,"DECO #","YCD",""],[7,1,"CTPS #","TS",""],[8,1,"Empowerment Hour","",""]],
+        L: [[0,2,"EPH-2/ENG-3","DAA/VAG","6418L/6416CR"],[2,2,"WDL-1/LAUC-2/WDL-3","RS/SUP/IJ","6517L/6518L/5308L"],[4,1,"Lunch","",""],[5,1,"LAUC","SUP","6406CR"],[6,1,"EPH","MRP","6406CR"],[7,1,"DECO #","YCD",""]],
+        M: [[0,1,"COI","RT","6501CR"],[1,1,"LAUC","AMP","6501CR"],[2,2,"CTPS-1/LAUC-2/ENG-3","SG/AMP/SY","NEW-CC/6504L/6416CR"],[4,1,"Lunch","",""],[5,1,"DECO","PK","6409CR"],[6,1,"LAUC #","AMP",""]],
+        N: [[0,2,"CTPS-1/LS-2/EPH-3","AB/SSM/MBK","NEW-CC/6406CR/6417L"],[2,1,"LAUC","SSM","6502CR"],[3,1,"Lunch","",""],[4,1,"EPH","MBK","6501CR"],[5,1,"COI","GM","6501CR"],[6,2,"EPH-1/ENG-2/LS-3","MBK/SY/SSM","6417L/6416CR/6401CR"]],
+        O: [[0,2,"WDL-1/ENG-2/WDL-3","SAT/VS/MK","5310L/6507L/5302L"],[2,2,"EPH-1/DEL-2/WDL-3","ARK/RVT/SAT","6418L/5406L/5402L"],[4,1,"Lunch","",""],[5,1,"EPH","ARK","6509CR"],[6,1,"DM","SAT","6509CR"],[7,1,"DELD #","RVT",""]],
+        P: [[0,2,"DEL-3","SSD","5406L"],[2,1,"DM","JAM","6401CR"],[3,1,"LAUC","ANV","6401CR"],[4,1,"Lunch","",""],[5,1,"COI","SY","6305CR"],[6,2,"LS-1/LAUC-2","ARK/ANV","6405CR/NEW-CC"]],
+        Q: [[0,1,"LAUC #","NGU",""],[1,1,"DM","PJ","6310CR"],[2,2,"EPH-1/DECO-2/PSCP-3","AAS/PP/PJ","6417L/5302L/5305L"],[4,1,"Lunch","",""],[5,1,"EPH","AAS","6515CR"],[6,1,"COI","BSD","6515CR"],[7,1,"Empowerment Hour","",""]],
+        R: [[0,1,"Empowerment Hour","",""],[1,1,"EPH","AAS","6502CR"],[2,2,"ENG-1/PSCP-2/ENG-3","SPG/AAD/VAG","6507L/5311L/6310CR"],[4,1,"Lunch","",""],[5,1,"DM","SBB","6502CR"]]
+      },
+      Tuesday: {
+        A: [[0,2,"FES-1/LAUC-2/EG-3","PPM/RGT/AVS","9511L/6504L/9407DH"],[2,1,"ECH","PPJ","6401CR"],[3,1,"Lunch","",""],[4,1,"FES","PPM","6401CR"],[5,1,"IKS","GZ","6401CR"],[6,2,"LS-1","ARK","6402CR"]],
+        B: [[0,1,"EG","ADP","6402CR"],[1,1,"LAUC","NGU","6402CR"],[2,1,"IKS","GZ","6402CR"],[3,1,"Lunch","",""],[4,2,"ECH-1/EG-2/ECH-3","PPJ/ADP/RTJ","6407L/9407DH/6408L"],[6,1,"FES","JAG","6302CR"],[7,1,"LAUC #","NGU",""]],
+        C: [[0,1,"Empowerment Hour","",""],[1,1,"BME","ADP","6302CR"],[2,2,"ENG-1/EG-2/LAUC-3","RT/JDG/MSP","6310CR/9407DH/6505L"],[4,1,"Lunch","",""],[5,1,"ECH","APK","6302CR"],[6,2,"LS-1/LS-2/EG-3","MSP/SRS/HHK","6502CR/6515CR/9407DH"]],
+        D: [[0,2,"PPS-1/FEE-2/ENG-3","SVP/SSS/VAG","6508L/6506L/6505L"],[2,1,"ECH","SKJ","6510CR"],[3,1,"Lunch","",""],[4,2,"ENG-1/LAUC-2/LS-3","VS/LAS/BSS","6505L/6503T/6502CR"],[6,1,"FEE","SSS","6406CR"]],
+        E: [[1,1,"Empowerment Hour","",""],[2,1,"PPS #","SVP",""],[3,1,"Lunch","",""],[4,1,"FEE","KSP","6402CR"],[5,1,"IKS","PSP","6402CR"],[6,2,"LS-1/LAUC-2/LS-3","RGT/SUP/APK","6401CR/6503T/6405CR"]],
+        F: [[0,2,"ENG-1/LS-2/LS-3","PRP/APK/FSB","6408L/6502CR/6405CR"],[2,1,"FEE","VVP","6409CR"],[3,1,"Lunch","",""],[4,2,"PPS-1/FEE-2/ENG-3","PNM/VVP/PRP","6506L/6507L/6504L"],[6,1,"IKS","PSP","6510CR"]],
+        G: [[1,1,"FEE","VVP","6301CR"],[2,2,"LS-1/ECH-2/PPS-3","GM/FSB/VKH","6508L/6408L/6109L"],[4,1,"Lunch","",""],[5,1,"IKS","SAS","6409CR"],[6,1,"ECH #","FSB",""],[7,1,"PPS #","VKH",""]],
+        H: [[1,1,"EM","PVK","6406CR"],[2,1,"ECH","SSS","6406CR"],[3,1,"Lunch","",""],[4,1,"ECE","TSK","6406CR"],[5,1,"LAUC","NS","6406CR"],[6,2,"EM-1/ECH-2/ENG-3","PVK/SSS/RT","9304L/6407L/6504L"]],
+        I: [[0,1,"LAUC","DBK","6510CR"],[1,1,"ECH","RTJ","6510CR"],[2,2,"EM-1/ENG-2","PVK/VAG","9304L/6418L"],[4,1,"Lunch","",""],[5,1,"EM #","PVK",""],[6,1,"ECH #","RTJ",""]],
+        J: [[0,1,"LAUC","GNT","6304CR"],[1,1,"EPH","SKK","6304CR"],[2,2,"LAUC-1/EPH-2/WDL-3","GNT/SKK/RS","6503T/6417L/6517L"],[4,1,"Lunch","",""],[5,1,"COI","SHP","6510CR"],[6,2,"ENG-2","MD","6408L"]],
+        K: [[0,2,"CTPS-1/LS-2/ENG-3","TS/REG/SHP","NEW-CC/6401CR/6407L"],[2,1,"EPH","MRP","6502CR"],[3,1,"Lunch","",""],[4,2,"WDL-1/DECO-2/CTPS-3","YCD/TD/TS","6012L/6013L/6014L"],[6,1,"COI","SAS","6509CR"]],
+        L: [[0,1,"EPH #","MRP",""],[1,1,"DECO","YCD","6309CR"],[2,2,"LAUC-1/ENG-2/DECO-3","SUP/REG/TD","6012L/6407L/6110L"],[4,1,"Lunch","",""],[5,1,"EPH","MRP","6515CR"],[6,2,"DECO-1/CTPS-2/WDL-3","YCD/SG/IJ","6012L/6013L/6014L"]],
+        M: [[0,1,"CTPS #","SG",""],[1,1,"EPH #","DAA",""],[2,1,"DECO","PK","6509CR"],[3,1,"Lunch","",""],[4,2,"ENG-1/WDL-2/EPH-3","SY/RT/DAA","NEW-CC/6519L/6418L"],[6,2,"EPH-1/ENG-2/WDL-3","DAA/SY/RT","6418L/6505L/6517L"]],
+        N: [[0,2,"LS-1/EPH-2/WDL-3","ASB/MBK/MR","6509CR/6417L/6503T"],[2,2,"LAUC-1/WDL-2/DECO-3","SSM/MR/SV","NEW-CC/6518L/IOTL"],[4,1,"Lunch","",""],[5,1,"EPH","MBK","6501CR"],[6,1,"LAUC","SSM","6501CR"],[7,1,"EPH #","MBK",""]],
+        O: [[0,2,"DEL-1/LS-2/LS-3","RVT/AMP/VS","5406L/6409CR/6501CR"],[2,1,"LAUC","LAS","6501CR"],[3,1,"Lunch","",""],[4,1,"COI","RT","6501CR"],[5,1,"Empowerment Hour","",""]],
+        P: [[0,1,"EPH #","ARK",""],[1,1,"DELD","SSD","6310CR"],[2,2,"DEL-1/WDL-2/ENG-3","SSD/MK/JL","5406L/5403L/6504L"],[4,1,"Lunch","",""],[5,1,"EPH","ARK","6509CR"],[6,1,"LAUC #","ANV",""],[7,1,"DELD #","SSD",""],[8,1,"DM #","JAM",""]],
+        Q: [[0,1,"DECO #","JK",""],[1,1,"EPH #","AAS",""],[2,1,"LAUC","NGU","6405CR"],[3,1,"DM","PJ","6405CR"],[4,1,"Lunch","",""],[5,1,"COI","BSD","6304CR"],[6,2,"PSCP-1/PSCP-2/DECO-3","PJ/AAD/PP","5302L/6109L/5305L"]],
+        R: [[0,1,"LAUC","SSM","6515CR"],[1,1,"DECO","JK","6515CR"],[2,1,"EPH","AAS","6515CR"],[3,1,"Lunch","",""],[4,2,"EPH-1/LS-2/PSCP-3","AAS/SKJ/PJ","6417L/6405CR/5305L"],[6,1,"DECO #","JK",""],[7,1,"LAUC #","SSM",""]]
+      },
+      Wednesday: {
+        A: [[0,2,"EG-2/ENG-3","AVS/RT","9407DH/6507L"],[2,1,"IKS","GZ","6406CR"],[3,1,"Lunch","",""],[4,2,"ECH-1/FES-2/EG-3","PPJ/PPM/AVS","6407L/9511L/9407DH"],[6,1,"BME","GSW","6304CR"],[7,1,"LAUC #","RGT",""]],
+        B: [[0,1,"FES #","JAG",""],[1,1,"ECH","PPJ","6510CR"],[2,2,"ENG-1/EG-2/LAUC-3","JL/ADP/NS","6416CR/9407DH/6012L"],[4,1,"Lunch","",""],[5,1,"IKS","GZ","6401CR"],[6,1,"COI","VAG","6401CR"],[7,1,"ECH #","PPJ",""]],
+        C: [[0,1,"FES #","JAG",""],[1,1,"FES","JAG","6402CR"],[2,1,"ECH","APK","6402CR"],[3,1,"Lunch","",""],[4,2,"FES-1/ENG-2/LS-3","JAG/RT/BSS","9512L/6505L/6402CR"],[6,1,"BME","ADP","6102CR"],[7,1,"ECH #","APK",""]],
+        D: [[0,1,"ECH #","SKJ",""],[1,1,"ECH","SKJ","6416CR"],[2,2,"LAUC-1/ENG-2/ECH-3","LAS/VAG/SKJ","6505L/6310CR/6407L"],[4,1,"Lunch","",""],[5,1,"PPS","SVP","6510CR"],[6,1,"COI","PRP","6510CR"]],
+        E: [[0,1,"LAUC #","RGT",""],[1,1,"COI","PRP","6409CR"],[2,1,"FEE","KSP","6409CR"],[3,1,"Lunch","",""],[4,2,"FEE-1/PPS-2/ECH-3","KSP/PNM/APK","6507L/6506L/6408L"],[6,1,"IKS","PSP","6409CR"]],
+        F: [[0,1,"PPS #","PNM",""],[1,1,"PPS","PNM","6502CR"],[2,1,"LAUC","SRS","6502CR"],[3,1,"Lunch","",""],[4,1,"FEE","VVP","6405CR"],[5,1,"ECH","FSB","6405CR"],[6,2,"FEE-1/PPS-2/LAUC-3","VVP/PNM/SRS","6507L/6506L/6503T"]],
+        G: [[0,1,"ECH","FSB","6401CR"],[1,1,"IKS","SAS","6401CR"],[2,2,"FEE-1/PPS-2/LAUC-3","VVP/VKH/MSP","6506L/6109L/6504L"],[4,1,"Lunch","",""],[5,1,"PPS","VKH","6501CR"],[6,1,"LAUC","MSP","6501CR"]],
+        H: [[1,1,"EM #","PVK",""],[2,1,"ECH #","SSS",""],[3,1,"Lunch","",""],[4,1,"IKS","SHP","6409CR"],[5,1,"COI","GM","6409CR"],[6,2,"LS-2/LAUC-3","BSS/NS","6405CR/6504L"]],
+        I: [[0,2,"LS-1/ECH-2","DBK/RTJ","6405CR/6408L"],[2,2,"LAUC-1/LS-2","DBK/RTJ","IOTL/6408L"],[4,1,"Lunch","",""],[5,1,"ECE","STM","6305CR"],[6,1,"EM","PVK","6305CR"]],
+        J: [[0,2,"WDL-1/LAUC-2/ENG-3","RS/GNT/MD","6517L/6503T/6504L"],[2,1,"EPH","SKK","6510CR"],[3,1,"Lunch","",""],[4,2,"LS-1/WDL-2/DECO-3","SKK/IJ/TD","6515CR/6013L/6014L"],[6,1,"CTPS","TS","6302CR"],[7,1,"CTPS #","TS",""]],
+        K: [[0,2,"EPH-1/WDL-2/LS-3","ARK/IJ/SZB","6417L/NEW-CC/6501CR"],[2,1,"CTPS","TS","6405CR"],[3,1,"Lunch","",""],[4,1,"CTPS","TS","6502CR"],[5,1,"COI","SAS","6502CR"],[6,2,"ENG-1/ENG-2/EPH-3","MD/REG/MRP","6407L/6505L/6417L"]],
+        L: [[0,1,"LAUC #","SUP",""],[1,1,"LAUC","SUP","6509CR"],[2,1,"CTPS","SM","6509CR"],[3,1,"Lunch","",""],[4,2,"CTPS-1/DECO-2/EPH-3","SG/YCD/DAA","6109L/6110L/6418L"],[6,2,"WDL-1/LS-2","RS/SUP","6012L/6509CR"],[8,1,"Empowerment Hour","",""]],
+        M: [[0,1,"DECO #","PK",""],[1,1,"EPH","DAA","6301CR"],[2,2,"DECO-1/DECO-3","YCD/TD","6013L/6014L"],[4,1,"Lunch","",""],[5,1,"LAUC","AMP","6509CR"],[6,2,"WDL-1/LS-2/LS-3","RT/AMP/GZ","NEW-CC/6402CR/6502CR"],[8,1,"Empowerment Hour","",""]],
+        N: [[0,2,"WDL-1/LAUC-2/ENG-3","MR/SSM/SY","6119L/6505L/6407L"],[2,1,"DECO","SV","6501CR"],[3,1,"Lunch","",""],[4,2,"ENG-1/CTPS-2/WDL-3","SY/AB/MR","6504L/6517L/6318L"],[6,1,"COI","GM","6301CR"]],
+        O: [[0,2,"ENG-1/WDL-2/ENG-3","VS/SAT/REG","6310CR/5403L/6418L"],[2,1,"COI","RT","6401CR"],[3,1,"Lunch","",""],[4,2,"LS-1/EPH-2/DEL-3","AAS/ARK/RVT","6406CR/6417L/5406L"],[6,1,"DM","SAT","6515CR"],[7,1,"DM #","SAT",""]],
+        P: [[0,2,"DEL-1","SSD","5406L"],[2,2,"EPH-1/DEL-2/EPH-3","MRP/SSD/MBK","6418L/5406L/6417L"],[4,1,"Lunch","",""],[5,1,"DM","JAM","6416CR"],[6,2,"LS-2/WDL-3","ANV/MK","6406CR/NEW-CC2"]],
+        Q: [[0,2,"DECO-1/LS-2","PP/NGU","5305L/6406CR"],[2,2,"PSCP-1/LAUC-2/ENG-3","PJ/NGU/BSD","5305L/6503T/6507L"],[4,1,"Lunch","",""],[5,1,"DECO","JK","6304CR"],[6,2,"LS-3","MBK","6418L"]],
+        R: [[1,1,"EPH","AAS","6515CR"],[2,1,"DM","SBB","6515CR"],[3,1,"Lunch","",""],[4,2,"PSCP-1/ENG-2/PSCP-3","PP/PRP/PJ","5305L/6301CR/5302L"],[6,1,"COI","BSD","6310CR"],[7,1,"EPH #","AAS",""]]
+      },
+      Thursday: {
+        A: [[0,2,"EG-1/ECH-2/LAUC-3","AVS/RTJ/RGT","9407DH/6407L/6503T"],[2,1,"FES","PPM","6304CR"],[3,1,"Lunch","",""],[4,1,"BME","GSW","6304CR"],[5,1,"EG","AVS","6304CR"],[6,1,"BME #","GSW",""],[7,1,"EG #","AVS",""],[8,1,"Empowerment Hour","",""]],
+        B: [[0,1,"EG #","ADP",""],[1,1,"LAUC","NGU","6310CR"],[2,2,"EG-1/ECH-2/FES-3","ADP/PPJ/JAG","9407DH/6407L/9413L"],[4,1,"Lunch","",""],[5,1,"ECH","PPJ","6402CR"],[6,1,"COI","VAG","6402CR"]],
+        C: [[1,1,"IKS","JSC","6302CR"],[2,1,"COI","VAG","6302CR"],[3,1,"Lunch","",""],[4,2,"ECH-1/FES-2/EG-3","APK/PPM/HHK","6407L/9511L/9407DH"],[6,1,"EG","JDG","6304CR"],[7,1,"BME #","ADP",""]],
+        D: [[0,1,"IKS","PSP","6401CR"],[1,1,"COI","PRP","6401CR"],[2,1,"LAUC","LAS","6401CR"],[3,1,"Lunch","",""],[4,1,"FEE","SSS","6401CR"],[5,1,"FEE #","SSS",""],[6,1,"LAUC #","LAS",""]],
+        E: [[0,1,"ECH #","SKJ",""],[1,1,"ECH","SKJ","6406CR"],[2,1,"PPS","SVP","6406CR"],[3,1,"Lunch","",""],[4,2,"ENG-1/ECH-2/PPS-3","VAG/SKJ/PNM","6504L/6408L/6014L"],[6,1,"LAUC","RGT","6310CR"],[7,1,"COI","PRP","6310CR"]],
+        F: [[0,2,"LS-1/ECH-2/PPS-3","SRS/FSB/PNM","6515CR/6408L/6506L"],[2,2,"ECH-1/LAUC-2/FEE-3","FSB/SRS/VVP","6408L/NEW-CC3/6507L"],[4,1,"Lunch","",""],[5,1,"ECH","FSB","6502CR"],[6,1,"IKS","PSP","6502CR"]],
+        G: [[1,1,"FEE","VVP","6304CR"],[2,2,"ENG-1/LAUC-2/LS-3","REG/AMP/DBK","6310CR/6517L/6515CR"],[4,1,"Lunch","",""],[5,1,"COI","SY","6310CR"],[6,2,"LAUC-1/LS-2/ECH-3","MSP/DAA/APK","6503T/6515CR/6407L"]],
+        H: [[0,1,"LAUC #","NS",""],[1,1,"LAUC","NS","6502CR"],[2,1,"ECE","TSK","6502CR"],[3,1,"Lunch","",""],[4,2,"LAUC-1/ENG-2/EM-3","NS/PRP/PVK","6503T/6505L/9304L"],[6,2,"ECH-1","SSS","6408L"]],
+        I: [[0,1,"COI","GM","6409CR"],[1,1,"LAUC","DBK","6409CR"],[2,2,"ENG-1/EM-2","RT/PVK","6416CR/9304L"],[4,1,"Lunch","",""],[5,1,"ECH","RTJ","6405CR"]],
+        J: [[0,1,"LAUC #","GNT",""],[1,1,"LAUC","GNT","6510CR"],[2,1,"DECO","TD","6510CR"],[3,1,"Lunch","",""],[4,2,"ENG-1/CTPS-2/EPH-3","MD/TS/SKK","6418L/6013L/6417L"],[6,2,"DECO-1/LS-2/WDL-3","TD/ASB/RS","6013L/6405CR/NEW-CC3"]],
+        K: [[0,2,"WDL-1/CTPS-2/LAUC-3","YCD/TS/SZB","6013L/6012L/6504L"],[2,2,"LS-1/EPH-2/WDL-3","SZB/MRP/RS","6509CR/6417L/6013L"],[4,1,"Lunch","",""],[5,1,"LAUC","SZB","6509CR"],[6,1,"DECO","YCD","6509CR"]],
+        L: [[0,2,"EPH-1/WDL-2/LS-3","MRP/IJ/SUP","6417L/6014L/6509CR"],[2,1,"DECO","YCD","6501CR"],[3,1,"Lunch","",""],[4,1,"COI","RT","6515CR"],[5,1,"CTPS","SM","6515CR"],[6,2,"LS-1","MRP","6406CR"],[8,1,"CTPS #","SM",""]],
+        M: [[0,2,"EPH-2","DAA","6418L"],[2,1,"CTPS","SG","6402CR"],[3,1,"Lunch","",""],[4,1,"DECO","PK","6510CR"],[5,1,"EPH","DAA","6510CR"],[6,2,"WDL-1/CTPS-2/LAUC-3","RT/SG/AMP","6012L/6014L/6504L"]],
+        N: [[0,2,"WDL-2/CTPS-3","MR/AB","6109L/IOTL"],[2,2,"WDL-1/DECO-2/LAUC-3","MR/SV/SSM","6109L/IOTL/6504L"],[4,1,"Lunch","",""],[5,1,"DECO","SV","6501CR"],[6,1,"CTPS","AB","6501CR"],[7,2,"DECO-1","SV","IOTL"]],
+        O: [[0,1,"DELD","RVT","6501CR"],[1,1,"EPH","ARK","6501CR"],[2,2,"DEL-1/WDL-2/LAUC-3","RVT/SAT/GNT","5406L/5308L/6505L"],[4,1,"Lunch","",""],[5,1,"LAUC","LAS","6401CR"],[6,1,"DM","SAT","6401CR"],[7,1,"EPH #","ARK",""]],
+        P: [[0,2,"ENG-1/WDL-2/LS-3","JL/MK/MBK","6505L/5308L/6402CR"],[2,1,"LAUC","ANV","6405CR"],[3,1,"Lunch","",""],[4,1,"DM","JAM","6406CR"],[5,1,"EPH","ARK","6406CR"],[6,2,"WDL-1/ENG-2/LAUC-3","MK/JL/ANV","6109L/6418L/6505L"],[8,1,"Empowerment Hour","",""]],
+        Q: [[1,1,"EPH","AAS","6405CR"],[2,2,"ENG-1/EPH-2/LAUC-3","BSD/AAS/NGU","5305L/6418L/6503T"],[4,1,"Lunch","",""],[5,1,"DECO","JK","6302CR"],[6,2,"LS-1","NGU","6409CR"]],
+        R: [[0,2,"DECO-1/PSCP-2","AAD/PP","5305L/5001L"],[2,1,"DM","SBB","6409CR"],[3,1,"Lunch","",""],[4,1,"LAUC","SSM","6409CR"],[5,1,"COI","BSD","6409CR"],[6,2,"LAUC-1/EPH-2/LS-3","DBK/SKK/GM","9511L/6417L/6510CR"]]
+      },
+      Friday: {
+        A: [[0,1,"LAUC","RGT","6401CR"],[1,1,"COI","VAG","6401CR"],[2,1,"ECH","PPJ","6401CR"],[3,1,"Lunch","",""],[4,2,"LAUC-1/LS-2/ECH-3","RGT/PPJ/RTJ","9101L/6408L/6407L"],[6,2,"ENG-1/EG-2/LS-3","JL/AVS/RGT","6407L/9407DH/6515CR"]],
+        B: [[0,2,"EG-1/ENG-2/LS-3","ADP/REG/NS","9407DH/6408L/6501CR"],[2,2,"LS-1/FES-2/EG-3","GM/JAG/ADP","6418L/9511L/9407DH"],[4,1,"Lunch","",""],[5,1,"BME","GSW","6302CR"],[6,1,"FES","JAG","6302CR"],[7,1,"Empowerment Hour","",""]],
+        C: [[0,1,"FES","JAG","6402CR"],[1,1,"ECH","APK","6402CR"],[2,1,"LAUC","MSP","6402CR"],[3,1,"Lunch","",""],[4,2,"EG-1/LAUC-2/FES-3","JDG/MSP/PPM","9407DH/6503T/9511L"],[6,1,"COI","VAG","6305CR"],[7,1,"LAUC #","MSP",""]],
+        D: [[0,2,"LS-1/ECH-2/PPS-3","BSS/SKJ/SVP","6405CR/6407L/6506L"],[2,1,"FEE","SSS","6302CR"],[3,1,"Lunch","",""],[4,2,"FEE-1/PPS-2/LAUC-3","SSS/SVP/LAS","6506L/6508L/6505L"],[6,1,"PPS","SVP","6509CR"],[7,1,"PPS #","SVP",""]],
+        E: [[2,1,"FEE #","KSP",""],[3,1,"FEE","KSP","6401CR"],[4,1,"Lunch","",""],[5,1,"ECH","SKJ","6401CR"],[6,2,"ECH-1/LS-2/FEE-3","SKJ/PRP/KSP","6408L/6406CR/6507L"]],
+        F: [[0,1,"FEE #","VVP",""],[1,1,"ECH","FSB","6509CR"],[2,1,"COI","PRP","6509CR"],[3,1,"Lunch","",""],[4,1,"PPS","PNM","6509CR"],[5,1,"FEE","VVP","6509CR"],[6,1,"ECH #","FSB",""]],
+        G: [[0,1,"ECH","FSB","6409CR"],[1,1,"LAUC","MSP","6409CR"],[2,2,"PPS-1/FEE-2/ENG-3","VKH/VVP/REG","6508L/6506L/6505L"],[4,1,"Lunch","",""],[5,1,"COI","SY","6409CR"],[6,1,"FEE","VVP","6409CR"]],
+        H: [[1,1,"EM","PVK","6510CR"],[2,1,"ECH","SSS","6510CR"],[3,1,"Lunch","",""],[4,2,"ENG-1/LAUC-2/LS-3","SPG/NS/SSS","6418L/IOTL/6402CR"],[6,1,"ECE","TSK","6510CR"],[7,1,"ECE #","TSK",""]],
+        I: [[0,1,"Empowerment Hour","",""],[1,1,"ECE #","STM",""],[2,1,"LAUC #","DBK",""],[3,1,"EM","PVK","6501CR"],[4,1,"Lunch","",""],[5,1,"ECE","STM","6501CR"],[6,1,"COI","GM","6501CR"],[7,1,"IKS","SAS","6501CR"]],
+        J: [[1,1,"DECO","TD","6302CR"],[2,2,"CTPS-1/WDL-2/LAUC-3","TS/IJ/GNT","NEW-CC/IOTL/6503T"],[4,1,"Lunch","",""],[5,1,"CTPS","TS","6405CR"],[6,2,"EPH-1/LS-3","SKK/BSS","6417L/6405CR"]],
+        K: [[0,1,"LAUC #","SZB",""],[1,1,"EPH","MRP","6406CR"],[2,1,"LAUC","SZB","6406CR"],[3,1,"Lunch","",""],[4,2,"DECO-1/LAUC-2/WDL-3","TD/SZB/RS","5308L/6517L/5401L"],[6,1,"DECO","YCD","6502CR"]],
+        L: [[0,2,"WDL-2/CTPS-3","IJ/SG","NEW-CC/IOTL"],[2,1,"EPH","MRP","6515CR"],[3,1,"Lunch","",""],[4,1,"DECO","YCD","6515CR"],[5,1,"COI","RT","6515CR"],[6,2,"ENG-1/LAUC-3","SPG/SUP","6505L/6503T"]],
+        M: [[0,2,"LAUC-1/DECO-2/WDL-3","AMP/YCD/RT","6503T/5308L/5401L"],[2,1,"COI","RT","6405CR"],[3,1,"Lunch","",""],[4,1,"EPH","DAA","6510CR"],[5,1,"CTPS","SG","6510CR"],[6,2,"LS-1/WDL-2/CTPS-3","DAA/RT/SG","6402CR/NEW-CC3/5401L"]],
+        N: [[0,1,"LAUC #","SSM",""],[1,1,"EPH","MBK","6502CR"],[2,1,"DECO","SV","6502CR"],[3,1,"Lunch","",""],[4,1,"CTPS","AB","6502CR"],[5,1,"CTPS #","AB",""],[6,1,"DECO #","SV",""],[7,1,"Empowerment Hour","",""]],
+        O: [[0,2,"WDL-1/LAUC-2/DEL-3","SAT/GNT/RVT","5309L/6504L/5406L"],[2,1,"EPH","ARK","6501CR"],[3,1,"Lunch","",""],[4,2,"LAUC-1/DEL-2/EPH-3","AMP/RVT/ARK","6504L/5406L/6417L"],[6,1,"DELD","RVT","6304CR"],[7,1,"LAUC #","LAS",""]],
+        P: [[0,1,"EPH","ARK","6515CR"],[1,1,"COI","SY","6515CR"],[2,2,"WDL-1/EPH-2/DEL-3","MK/MBK/SSD","5310L/6417L/5406L"],[4,1,"Lunch","",""],[5,1,"DELD","SSD","6502CR"],[6,2,"LAUC-1/DEL-2/WDL-3","ANV/SSD/MK","6504L/5406L/5402L"]],
+        Q: [[0,2,"LAUC-1/PSCP-2/EPH-3","NGU/AAD/AAS","6505L/5305L/6418L"],[2,1,"LAUC","NGU","6409CR"],[3,1,"DM","PJ","6409CR"],[4,1,"Lunch","",""],[5,1,"EPH","AAS","6416CR"],[6,2,"ENG-2/PSCP-3","BSD/PJ","6418L/5305L"]],
+        R: [[0,2,"EPH-3","SKK","6417L"],[2,2,"PSCP-1/DECO-2/LAUC-3","PP/AAD/ANV","5305L/5302L/6504L"],[4,1,"Lunch","",""],[5,1,"DECO","JK","6406CR"],[6,2,"LS-1/LAUC-2/DECO-3","AAS/DBK/AAD","6401CR/IOTL/6517L"]]
+      }
+    };
+
+    /* -------------------------------------------------------------------
+       4. SMART ROOM DECODER, BATCH PARSER & AUTO-EXTRACTION ENGINE
+    ------------------------------------------------------------------- */
+    function decodeRoomCode(code) {
+      if (!code) return 'Self-Learning / No Physical Room';
+      const c = String(code).trim().toUpperCase();
+      if (c === 'NEW-CC' || c === 'NEW-CC2' || c === 'NEW-CC3') return `New Computer Center Lab (${c})`;
+      if (c === 'IOTL') return 'IoT Lab (IOTL)';
+      const m = c.match(/^(\d)(\d)(\d{2})(L|CR|T|DH)?$/);
+      if (!m) return `${c} • Academic Block`;
+      const [, bldg, floor, num, suf] = m;
+      const typeMap = { CR: 'Classroom', L: 'Lab', T: 'Tutorial Room', DH: 'Drawing Hall' };
+      return `Building ${bldg} • Floor ${floor} • Room ${num} • ${typeMap[suf] || 'Classroom'}`;
+    }
+
+    // Parse a multi-batch cell like ("CTPS-1/LS-2/EPH-3", "AB/SSM/MBK", "NEW-CC/6406CR/6417L")
+    function parseBatchAssignment(subject, faculty, room, batchNum) {
+      const subParts = String(subject || '').split('/').map(s => s.trim());
+      const isBatchCell = subParts.some(p => /-[123]$/.test(p));
+      if (!isBatchCell) return { isBatchCell: false };
+
+      const facParts = String(faculty || '').split('/').map(s => s.trim());
+      const roomParts = String(room || '').split('/').map(s => s.trim());
+      const targetSuffix = `-${batchNum}`;
+      const idx = subParts.findIndex(p => p.endsWith(targetSuffix));
+      if (idx === -1) {
+        return { isBatchCell: true, free: true };
+      }
+      return {
+        isBatchCell: true,
+        free: false,
+        subject: subParts[idx],
+        faculty: facParts[idx] || facParts[0] || '',
+        room: roomParts[idx] || roomParts[0] || ''
+      };
+    }
+
+    // Build flattened base lectures + extract all unique rooms & faculty codes
+    const BASE_LECTURES = [];
+    const ALL_ROOMS_SET = new Set();
+    const ALL_FACULTY_SET = new Set();
+
+    DAYS.forEach(day => {
+      DIVISIONS.forEach(div => {
+        const list = MASTER_TT[day]?.[div] || [];
+        list.forEach((entry, idx) => {
+          const [startSlot, span, subject, faculty, room] = entry;
+          BASE_LECTURES.push({
+            id: `tt_${day.slice(0,3)}_${div}_${startSlot}_${idx}`,
+            day, division: div, startSlot, span, subject, faculty, room,
+            status: 'Scheduled', topic: '', swapped: false, shifted: false, cancelReason: ''
+          });
+          if (room) {
+            room.split('/').forEach(r => { const tr = r.trim(); if (tr) ALL_ROOMS_SET.add(tr); });
+          }
+          if (faculty) {
+            faculty.split('/').forEach(f => { const tf = f.trim(); if (tf) ALL_FACULTY_SET.add(tf); });
+          }
+        });
+      });
+    });
+
+    const ALL_ROOMS = Array.from(ALL_ROOMS_SET).sort();
+    const ALL_FACULTY_CODES = Array.from(ALL_FACULTY_SET).sort();
+
+    /* -------------------------------------------------------------------
+       5. GLOBAL STATE & FIREBASE CLOUD PERSISTENCE
+    ------------------------------------------------------------------- */
+    let db = null, auth = null, firebaseReady = false, firebaseUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pccoe-smart-campus-2026-v2';
+
+    let loginRole = 'student';
+    let pendingPrn = '';
+    let currentUser = null;
+    let activeTab = '';
+    let selectedDay = DAYS[Math.min(Math.max(new Date().getDay() - 1, 0), 4)];
+    let selectedOccDay = selectedDay;
+    let selectedOccSlot = 0;
+    let occFilter = 'ALL'; // ALL | FREE | OCCUPIED
+    let teacherViewMode = 'my'; // 'my' | 'div'
+    let teacherDivFilter = 'N';
+
+    const DEFAULT_EXAMS = [
+      { id: 'ex_1', division: 'N', subject: 'CTPS', date: '2026-12-22', time: '10:00 AM - 11:30 AM', room: '6501CR', syllabus: 'Flowcharts, Recursion, Arrays, Pointers, File Handling' },
+      { id: 'ex_2', division: 'N', subject: 'LAUC', date: '2026-12-24', time: '10:00 AM - 11:30 AM', room: '6502CR', syllabus: 'Eigenvalues, Rank of Matrix, Partial Derivatives' },
+      { id: 'ex_3', division: 'All', subject: 'DECO', date: '2026-12-26', time: '02:00 PM - 03:30 PM', room: '6501CR', syllabus: 'Logic gate, Boolean algebra, K-Map, Flip-flops' }
+    ];
+
+    const DEFAULT_ANNOUNCEMENTS = [
+      { id: 'ann_1', division: 'All', title: 'CTPS Mini-Project Final Evaluation', priority: 'High', dueDate: '2026-12-20', author: 'AB', body: 'All FY B.Tech students must demonstrate their live HTML/CSS/JS + API + Firebase project as per batch schedule.' },
+      { id: 'ann_2', division: 'N', title: 'LAUC Unit-3 Assignment Submission', priority: 'Medium', dueDate: '2026-12-19', author: 'SSM', body: 'Submit solved Eigenvalues & Linear Algebra problem set during doubt-solving hours.' }
+    ];
+
+    const DEFAULT_MARKS = [
+      { id: 'mk_126B1N0045_CTPS', prn: '126B1N0045', subject: 'CTPS', credits: 4, marks: 92, category: 'End-Sem' },
+      { id: 'mk_126B1N0045_LAUC', prn: '126B1N0045', subject: 'LAUC', credits: 4, marks: 86, category: 'End-Sem' },
+      { id: 'mk_126B1N0045_DECO', prn: '126B1N0045', subject: 'DECO', credits: 3, marks: 82, category: 'End-Sem' },
+      { id: 'mk_126B1N0045_EPH', prn: '126B1N0045', subject: 'EPH', credits: 3, marks: 79, category: 'End-Sem' },
+      { id: 'mk_126B1N0045_COI', prn: '126B1N0045', subject: 'COI', credits: 2, marks: 91, category: 'End-Sem' }
+    ];
+
+    const state = {
+      profiles: {},
+      overrides: {},     // id -> override/extra lecture object
+      facultyTrack: {},  // abbr -> availability object
+      alerts: [],
+      exams: [],
+      announcements: [],
+      todos: [],
+      marks: [],
+      apiStatus: { weather: 'Connecting...', quotes: 'Connecting...', wiki: 'Ready (On-Demand)', firebase: 'Connecting...' }
+    };
+
+    // Merge BASE_LECTURES + live overrides/extra lectures
+    function getMergedLectures() {
+      const map = {};
+      BASE_LECTURES.forEach(l => { map[l.id] = { ...l }; });
+      Object.values(state.overrides).forEach(ov => {
+        if (ov.deleted) {
+          delete map[ov.id];
+        } else if (map[ov.id]) {
+          map[ov.id] = { ...map[ov.id], ...ov };
+        } else {
+          map[ov.id] = { ...ov };
+        }
+      });
+      return Object.values(map);
+    }
+
+    function colRef(name) { return collection(db, 'artifacts', appId, 'public', 'data', name); }
+    function docRef(name, id) { return doc(db, 'artifacts', appId, 'public', 'data', name, id); }
+
+    function saveLocal(k, v) { try { localStorage.setItem(`pccoe_v2_${k}`, JSON.stringify(v)); } catch (e) {} }
+    function loadLocal(k, def) { try { const r = localStorage.getItem(`pccoe_v2_${k}`); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
+
+    async function dbSave(colName, id, payload) {
+      if (firebaseReady && firebaseUser) {
+        try { await setDoc(docRef(colName, id), payload, { merge: true }); return true; }
+        catch (err) { console.error(`Firestore save error (${colName}/${id}):`, err); }
+      }
+      if (['profiles', 'overrides', 'facultyTrack'].includes(colName)) {
+        state[colName][id] = payload;
+        saveLocal(colName, state[colName]);
+      } else {
+        const arr = state[colName];
+        const idx = arr.findIndex(x => x.id === id);
+        if (idx >= 0) arr[idx] = { ...arr[idx], ...payload }; else arr.push(payload);
+        saveLocal(colName, arr);
+      }
+      updateTopAlertBanner();
+      renderActiveTab();
+      return true;
+    }
+
+    async function dbDelete(colName, id) {
+      if (firebaseReady && firebaseUser) {
+        try { await deleteDoc(docRef(colName, id)); return true; }
+        catch (err) { console.error(`Firestore delete error (${colName}/${id}):`, err); }
+      }
+      if (['profiles', 'overrides', 'facultyTrack'].includes(colName)) {
+        delete state[colName][id];
+        saveLocal(colName, state[colName]);
+      } else {
+        state[colName] = state[colName].filter(x => x.id !== id);
+        saveLocal(colName, state[colName]);
+      }
+      renderActiveTab();
+      return true;
+    }
+
+    async function initFirebase() {
+      try {
+        const rawCfg = (typeof __firebase_config !== 'undefined' && __firebase_config) ? __firebase_config : MY_FIREBASE_CONFIG;
+        if (!rawCfg) throw new Error('No Firebase config provided');
+        const cfg = typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg;
+        const app = initializeApp(cfg);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          firebaseUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          firebaseUser = (await signInAnonymously(auth)).user;
+        }
+
+        firebaseReady = true;
+        state.apiStatus.firebase = 'Connected (Real-Time Cloud Sync)';
+        updateSyncPills(true);
+        subscribeAll();
+      } catch (err) {
+        console.warn('Firebase offline/unconfigured, using localStorage fallback:', err.message);
+        firebaseReady = false;
+        state.apiStatus.firebase = 'LocalStorage Fallback (Paste MY_FIREBASE_CONFIG for cloud)';
+        updateSyncPills(false);
+        state.profiles = loadLocal('profiles', {});
+        state.overrides = loadLocal('overrides', {});
+        state.facultyTrack = loadLocal('facultyTrack', {});
+        state.alerts = loadLocal('alerts', []);
+        state.exams = loadLocal('exams', DEFAULT_EXAMS);
+        state.announcements = loadLocal('announcements', DEFAULT_ANNOUNCEMENTS);
+        state.todos = loadLocal('todos', []);
+        state.marks = loadLocal('marks', DEFAULT_MARKS);
+        updateTopAlertBanner();
+      }
+    }
+
+    function updateSyncPills(isCloud) {
+      const lp = document.getElementById('login-sync-pill');
+      const np = document.getElementById('nav-sync-pill');
+      if (isCloud) {
+        lp.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 relative live-dot"></span> Cloud Synced (Firebase)`;
+        np.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 relative live-dot"></span> Cloud Synced (Firebase)`;
+      } else {
+        lp.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Mode (Add Firebase Config for Cloud)`;
+        np.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Mode`;
+      }
+    }
+
+    let seeded = { exams: false, announcements: false, marks: false };
+    function subscribeAll() {
+      const onErr = (n) => (e) => console.error(`Snapshot error (${n}):`, e);
+
+      onSnapshot(colRef('profiles'), (s) => {
+        const m = {}; s.forEach(d => m[d.id] = d.data());
+        state.profiles = m;
+        if (currentUser && m[currentUser.prn]) { currentUser = m[currentUser.prn]; updateHeaderUserMeta(); }
+      }, onErr('profiles'));
+
+      onSnapshot(colRef('overrides'), (s) => {
+        const m = {}; s.forEach(d => m[d.id] = { id: d.id, ...d.data() });
+        state.overrides = m;
+        renderActiveTab();
+      }, onErr('overrides'));
+
+      onSnapshot(colRef('facultyTrack'), (s) => {
+        const m = {}; s.forEach(d => m[d.id] = { id: d.id, ...d.data() });
+        state.facultyTrack = m;
+        renderActiveTab();
+      }, onErr('facultyTrack'));
+
+      onSnapshot(colRef('alerts'), (s) => {
+        state.alerts = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+        updateTopAlertBanner();
+        renderActiveTab();
+      }, onErr('alerts'));
+
+      onSnapshot(colRef('exams'), async (s) => {
+        if (s.empty && !seeded.exams) { seeded.exams = true; for (const x of DEFAULT_EXAMS) await setDoc(docRef('exams', x.id), x); return; }
+        state.exams = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderActiveTab();
+      }, onErr('exams'));
+
+      onSnapshot(colRef('announcements'), async (s) => {
+        if (s.empty && !seeded.announcements) { seeded.announcements = true; for (const x of DEFAULT_ANNOUNCEMENTS) await setDoc(docRef('announcements', x.id), x); return; }
+        state.announcements = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderActiveTab();
+      }, onErr('announcements'));
+
+      onSnapshot(colRef('marks'), async (s) => {
+        if (s.empty && !seeded.marks) { seeded.marks = true; for (const x of DEFAULT_MARKS) await setDoc(docRef('marks', x.id), x); return; }
+        state.marks = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderActiveTab();
+      }, onErr('marks'));
+
+      onSnapshot(colRef('todos'), (s) => {
+        state.todos = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+        renderActiveTab();
+      }, onErr('todos'));
+    }
+
+    /* -------------------------------------------------------------------
+       6. EXTERNAL LIVE APIS (OPEN-METEO, DUMMYJSON, WIKIPEDIA)
+    ------------------------------------------------------------------- */
+    async function fetchCampusWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=18.6517&longitude=73.7616&current_weather=true');
+        if (!res.ok) throw new Error();
+        const cw = (await res.json()).current_weather;
+        const temp = Math.round(cw.temperature);
+        const cond = cw.weathercode <= 1 ? 'Clear Sky' : cw.weathercode <= 3 ? 'Partly Cloudy' : 'Breezy';
+        state.apiStatus.weather = `Live (${temp}°C, ${cond})`;
+        document.getElementById('login-weather-badge').innerHTML = `
+          <svg class="w-5 h-5 text-pccoe-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span><strong>PCCOE Nigdi, Pune:</strong> ${temp}°C • ${cond} • Wind ${cw.windspeed} km/h</span>`;
+        document.getElementById('nav-weather-text').textContent = `${temp}°C • ${cond}`;
+      } catch {
+        state.apiStatus.weather = 'Fallback (26°C Pune)';
+        document.getElementById('login-weather-badge').innerHTML = `<span><strong>PCCOE Nigdi, Pune:</strong> 26°C • Pleasant Campus Weather</span>`;
+        document.getElementById('nav-weather-text').textContent = `26°C Pune`;
+      }
+    }
+
+    async function fetchDailyQuote(playSound = false) {
+      if (playSound) SoundFX.click();
+      try {
+        const res = await fetch('https://dummyjson.com/quotes/random');
+        if (!res.ok) throw new Error();
+        const d = await res.json();
+        state.apiStatus.quotes = 'Live (DummyJSON API)';
+        document.getElementById('quote-text').textContent = `"${d.quote}"`;
+        document.getElementById('quote-author').textContent = `— ${d.author}`;
+      } catch {
+        state.apiStatus.quotes = 'Curated Fallback';
+        document.getElementById('quote-text').textContent = `"First, solve the problem. Then, write the code."`;
+        document.getElementById('quote-author').textContent = `— John Johnson`;
+      }
+    }
+
+    async function lookupWikiConcept(rawTopic) {
+      SoundFX.click();
+      const query = String(rawTopic || 'Engineering').split(/[,:&–-]/)[0].trim();
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-pccoe-cyan">Wikipedia REST API Concept Lookup</span>
+            <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
+          </div>
+          <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-2">${escapeHtml(query)}</h3>
+          <div id="wiki-modal-body" class="text-sm text-slate-600 py-3 flex items-center gap-2">
+            <span class="w-4 h-4 border-2 border-pccoe-cyan border-t-transparent rounded-full animate-spin"></span>
+            Fetching live summary from Wikipedia...
+          </div>
+        </div>
+      `);
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        state.apiStatus.wiki = 'Live (Wikipedia REST v1)';
+        document.getElementById('wiki-modal-body').innerHTML = `
+          <div class="space-y-3 w-full">
+            ${data.thumbnail ? `<img src="${data.thumbnail.source}" alt="${escapeHtml(data.title)}" class="w-full h-40 object-cover rounded-xl border border-slate-200" />` : ''}
+            <p class="leading-relaxed text-slate-700">${escapeHtml(data.extract || 'No summary available.')}</p>
+            ${data.content_urls?.desktop?.page ? `<a href="${data.content_urls.desktop.page}" target="_blank" rel="noopener" class="inline-block text-xs font-bold text-pccoe-cyan hover:underline">Read full article on Wikipedia →</a>` : ''}
+          </div>`;
+      } catch {
+        document.getElementById('wiki-modal-body').innerHTML = `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs w-full">No exact Wikipedia summary found for "<strong>${escapeHtml(query)}</strong>". Try a core term like <em>Recursion</em>, <em>Eigenvalues</em>, or <em>Boolean algebra</em>.</div>`;
+      }
+    }
+
+    function openApisModal() {
+      SoundFX.click();
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-lg font-extrabold text-pccoe-navy">Live APIs &amp; Firebase Cloud Status</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex justify-between items-center">
+              <div><strong class="text-pccoe-navy">1. Open-Meteo Weather API</strong><p class="text-slate-600">PCCOE Nigdi, Pune (18.6517, 73.7616)</p></div>
+              <span class="font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${escapeHtml(state.apiStatus.weather)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex justify-between items-center">
+              <div><strong class="text-pccoe-navy">2. DummyJSON Quotes API</strong><p class="text-slate-600">Daily study motivation widget</p></div>
+              <span class="font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${escapeHtml(state.apiStatus.quotes)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex justify-between items-center">
+              <div><strong class="text-pccoe-navy">3. Wikipedia REST Summary API</strong><p class="text-slate-600">1-click topic &amp; syllabus concept lookup</p></div>
+              <span class="font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">${escapeHtml(state.apiStatus.wiki)}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center">
+              <div><strong class="text-pccoe-navy">4. Google Firebase Firestore API</strong><p class="text-slate-600">Cross-device real-time persistence</p></div>
+              <span class="font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${escapeHtml(state.apiStatus.firebase)}</span>
+            </div>
+          </div>
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+            <strong>Self-Hosting Note:</strong> In this preview, Firebase works automatically. If you download this HTML file to host on GitHub Pages / Vercel, paste your free Firebase Web App config into <code class="font-mono font-bold text-pccoe-navy">MY_FIREBASE_CONFIG</code> at the top of the script.
+          </div>
+        </div>
+      `);
+    }
+
+    /* -------------------------------------------------------------------
+       7. UI HELPERS & LOGIN / ONBOARDING
+    ------------------------------------------------------------------- */
+    function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const map = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-pccoe-navy text-white' };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${map[type] || map.info}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs cursor-pointer">✕</button>`;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      const b = document.getElementById('modal-backdrop');
+      b.classList.remove('hidden'); b.classList.add('flex');
+    }
+    function closeModal() {
+      const b = document.getElementById('modal-backdrop');
+      b.classList.add('hidden'); b.classList.remove('flex');
+    }
+    function toggleSound() {
+      const m = SoundFX.toggle();
+      document.querySelectorAll('.sound-icon-on').forEach(e => e.classList.toggle('hidden', m));
+      document.querySelectorAll('.sound-icon-off').forEach(e => e.classList.toggle('hidden', !m));
+      if (!m) SoundFX.click();
+      showToast(m ? 'Sound muted' : 'Sound enabled', 'info');
+    }
+    function toggleMobileSidebar() {
+      document.getElementById('dashboard-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobile-sidebar-backdrop').classList.toggle('hidden');
+    }
+
+    function switchLoginRole(role) {
+      SoundFX.tab();
+      loginRole = role;
+      const sb = document.getElementById('role-tab-student'), tb = document.getElementById('role-tab-teacher');
+      if (role === 'student') {
+        sb.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-pccoe-navy text-white shadow cursor-pointer';
+        tb.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-pccoe-navy cursor-pointer';
+        document.getElementById('login-card-title').textContent = 'Student Portal Access';
+        document.getElementById('prn-input').placeholder = 'e.g. 126B1N0045';
+      } else {
+        tb.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-pccoe-navy text-white shadow cursor-pointer';
+        sb.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:text-pccoe-navy cursor-pointer';
+        document.getElementById('login-card-title').textContent = 'Faculty Portal Access';
+        document.getElementById('prn-input').placeholder = 'e.g. FAC2026SSM';
+      }
+      document.getElementById('prn-error-msg').classList.add('hidden');
+    }
+
+    function fillDemoPrn(prn, role) {
+      switchLoginRole(role);
+      const inp = document.getElementById('prn-input');
+      inp.value = prn;
+      document.getElementById('prn-char-count').textContent = `${prn.length}/10`;
+    }
+
+    function handlePrnSubmit(e) {
+      e.preventDefault();
+      const raw = document.getElementById('prn-input').value.trim().toUpperCase();
+      const errEl = document.getElementById('prn-error-msg');
+      if (!/^[A-Za-z0-9]{9,10}$/.test(raw)) {
+        SoundFX.error();
+        errEl.textContent = 'Invalid PRN! Must be 9 to 10 alphanumeric characters (letters & digits only).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      pendingPrn = raw;
+
+      const existing = state.profiles[raw];
+      if (existing && existing.role === loginRole) {
+        currentUser = existing;
+        SoundFX.login();
+        enterDashboard();
+        showToast(`Welcome back, ${currentUser.name}!`, 'success');
+      } else if (existing && existing.role !== loginRole) {
+        SoundFX.error();
+        errEl.textContent = `PRN ${raw} is registered as ${existing.role.toUpperCase()}. Switch the login tab.`;
+        errEl.classList.remove('hidden');
+      } else if (raw === '126B1N0045' && loginRole === 'student') {
+        // Instant demo student profile
+        const demoStu = { prn: raw, role: 'student', name: 'Demo Student (Div N)', division: 'N', batch: '3' };
+        dbSave('profiles', raw, demoStu);
+        currentUser = demoStu;
+        SoundFX.login();
+        enterDashboard();
+        showToast('Logged in as Demo Student (Div N • Batch 3)!', 'success');
+      } else if (raw === 'FAC2026SSM' && loginRole === 'teacher') {
+        // Instant demo teacher profile
+        const demoTea = { prn: raw, role: 'teacher', name: 'Prof. SSM (AS&H)', abbr: 'SSM', divisions: ['N', 'R'], subjects: ['LAUC', 'LS'] };
+        dbSave('profiles', raw, demoTea);
+        currentUser = demoTea;
+        SoundFX.login();
+        enterDashboard();
+        showToast('Logged in as Demo Faculty (SSM)!', 'success');
+      } else {
+        SoundFX.click();
+        openOnboarding(raw, loginRole);
+      }
+    }
+
+    function openOnboarding(prn, role) {
+      document.getElementById('login-view').classList.add('hidden');
+      const onb = document.getElementById('onboarding-view');
+      onb.classList.remove('hidden'); onb.classList.add('flex');
+      document.getElementById('onboarding-prn-badge').textContent = prn;
+
+      if (role === 'student') {
+        document.getElementById('onboarding-title').textContent = 'Student Profile Setup';
+        document.getElementById('student-onboarding-form').classList.remove('hidden');
+        document.getElementById('teacher-onboarding-form').classList.add('hidden');
+        document.getElementById('stu-onb-div').innerHTML = DIVISIONS.map(d =>
+          `<option value="${d}" ${d === 'N' ? 'selected' : ''}>Div ${d} (${DIV_META[d].branch} • Group ${DIV_META[d].group})</option>`
+        ).join('');
+      } else {
+        document.getElementById('onboarding-title').textContent = 'Faculty Profile Setup';
+        document.getElementById('teacher-onboarding-form').classList.remove('hidden');
+        document.getElementById('student-onboarding-form').classList.add('hidden');
+        document.getElementById('tea-onb-abbr').innerHTML = ALL_FACULTY_CODES.map(c =>
+          `<option value="${c}" ${c === 'SSM' ? 'selected' : ''}>${c}</option>`
+        ).join('');
+        document.getElementById('tea-onb-divs').innerHTML = DIVISIONS.map(d => `
+          <label class="flex items-center gap-1 p-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 cursor-pointer text-xs font-bold">
+            <input type="checkbox" name="teaDiv" value="${d}" ${d === 'N' ? 'checked' : ''} class="accent-pccoe-cyan" /> ${d}
+          </label>
+        `).join('');
+      }
+    }
+
+    function cancelOnboarding() {
+      SoundFX.click();
+      document.getElementById('onboarding-view').classList.add('hidden');
+      document.getElementById('onboarding-view').classList.remove('flex');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    async function saveStudentOnboarding(e) {
+      e.preventDefault();
+      const profile = {
+        prn: pendingPrn, role: 'student',
+        name: document.getElementById('stu-onb-name').value.trim(),
+        division: document.getElementById('stu-onb-div').value,
+        batch: document.getElementById('stu-onb-batch').value
+      };
+      await dbSave('profiles', pendingPrn, profile);
+      currentUser = profile;
+      SoundFX.login();
+      document.getElementById('onboarding-view').classList.add('hidden');
+      document.getElementById('onboarding-view').classList.remove('flex');
+      enterDashboard();
+      showToast('Student profile saved across all devices!', 'success');
+    }
+
+    async function saveTeacherOnboarding(e) {
+      e.preventDefault();
+      const divs = Array.from(document.querySelectorAll('input[name="teaDiv"]:checked')).map(x => x.value);
+      const subs = document.getElementById('tea-onb-subjects').value.split(',').map(s => s.trim()).filter(Boolean);
+      const profile = {
+        prn: pendingPrn, role: 'teacher',
+        name: document.getElementById('tea-onb-name').value.trim(),
+        abbr: document.getElementById('tea-onb-abbr').value.trim().toUpperCase(),
+        divisions: divs.length ? divs : ['N'],
+        subjects: subs.length ? subs : ['CTPS']
+      };
+      await dbSave('profiles', pendingPrn, profile);
+      currentUser = profile;
+      SoundFX.login();
+      document.getElementById('onboarding-view').classList.add('hidden');
+      document.getElementById('onboarding-view').classList.remove('flex');
+      enterDashboard();
+      showToast('Faculty profile saved across all devices!', 'success');
+    }
+
+    function handleLogout() {
+      SoundFX.logout();
+      currentUser = null;
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      showToast('Logged out safely.', 'info');
+    }
+
+    function openEditProfileModal() {
+      SoundFX.click();
+      if (!currentUser) return;
+      if (currentUser.role === 'student') {
+        openModal(`
+          <div class="p-6">
+            <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-4">Edit Student Profile (${escapeHtml(currentUser.prn)})</h3>
+            <form onsubmit="updateStudentProfile(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Full Name</label>
+                <input id="edit-stu-name" type="text" required value="${escapeHtml(currentUser.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Division</label>
+                  <select id="edit-stu-div" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    ${DIVISIONS.map(d => `<option value="${d}" ${currentUser.division === d ? 'selected' : ''}>Div ${d} (${DIV_META[d].branch})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Batch</label>
+                  <select id="edit-stu-batch" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    ${['1','2','3'].map(b => `<option value="${b}" ${String(currentUser.batch) === b ? 'selected' : ''}>Batch ${b}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-pccoe-cyan text-white text-xs font-bold cursor-pointer">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        `);
+      } else {
+        openModal(`
+          <div class="p-6">
+            <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-4">Edit Faculty Profile (${escapeHtml(currentUser.prn)})</h3>
+            <form onsubmit="updateTeacherProfile(event)" class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Full Name</label>
+                  <input id="edit-tea-name" type="text" required value="${escapeHtml(currentUser.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Official Timetable Code</label>
+                  <select id="edit-tea-abbr" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono bg-white">
+                    ${ALL_FACULTY_CODES.map(c => `<option value="${c}" ${currentUser.abbr === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-pccoe-navy text-white text-xs font-bold cursor-pointer">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        `);
+      }
+    }
+
+    async function updateStudentProfile(e) {
+      e.preventDefault();
+      const u = { ...currentUser, name: document.getElementById('edit-stu-name').value.trim(), division: document.getElementById('edit-stu-div').value, batch: document.getElementById('edit-stu-batch').value };
+      await dbSave('profiles', currentUser.prn, u);
+      currentUser = u; SoundFX.save(); closeModal(); updateHeaderUserMeta(); renderActiveTab();
+      showToast('Profile updated!', 'success');
+    }
+
+    async function updateTeacherProfile(e) {
+      e.preventDefault();
+      const u = { ...currentUser, name: document.getElementById('edit-tea-name').value.trim(), abbr: document.getElementById('edit-tea-abbr').value };
+      await dbSave('profiles', currentUser.prn, u);
+      currentUser = u; SoundFX.save(); closeModal(); updateHeaderUserMeta(); renderActiveTab();
+      showToast('Faculty profile updated!', 'success');
+    }
+
+    /* -------------------------------------------------------------------
+       8. DASHBOARD NAVIGATION & HEADER
+    ------------------------------------------------------------------- */
+    const STUDENT_TABS = [
+      { id: 'stu-timetable', label: 'Daily Timetable', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+      { id: 'stu-occupancy', label: 'Classroom Finder', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
+      { id: 'stu-alerts', label: 'Shift & Alerts', icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
+      { id: 'stu-faculty', label: 'Faculty Track', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+      { id: 'stu-topics', label: 'Class Schedule', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
+      { id: 'stu-exams', label: 'Exam Notifications', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4' },
+      { id: 'stu-todos', label: 'My To-Do List', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { id: 'stu-announcements', label: 'Announcements', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6' },
+      { id: 'stu-marks', label: 'Marks & SGPA', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' }
+    ];
+
+    const TEACHER_TABS = [
+      { id: 'tea-timetable', label: 'Manage Timetable', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+      { id: 'tea-swap', label: 'Swap Lectures', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4' },
+      { id: 'tea-availability', label: 'Availability & Doubts', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { id: 'tea-exams', label: 'Exam Manager', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2' },
+      { id: 'tea-announcements', label: 'Announcements', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6' },
+      { id: 'tea-marks', label: 'Student Marks (PRN)', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z' },
+      { id: 'tea-todos', label: 'Faculty To-Do List', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' }
+    ];
+
+    function enterDashboard() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      updateHeaderUserMeta();
+      buildSidebar();
+      updateTopAlertBanner();
+      activeTab = currentUser.role === 'student' ? 'stu-timetable' : 'tea-timetable';
+      switchTab(activeTab, false);
+    }
+
+    function updateHeaderUserMeta() {
+      if (!currentUser) return;
+      document.getElementById('banner-date-text').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-prn').textContent = `PRN: ${currentUser.prn}`;
+      if (currentUser.role === 'student') {
+        const br = DIV_META[currentUser.division]?.branch || '';
+        document.getElementById('nav-user-meta').textContent = `${currentUser.name} • Div ${currentUser.division} (${br}) • Batch ${currentUser.batch}`;
+        document.getElementById('sidebar-role-label').textContent = `FY Student • Div ${currentUser.division} • B${currentUser.batch}`;
+        document.getElementById('banner-welcome-text').textContent = `Welcome, ${currentUser.name}`;
+        document.getElementById('banner-sub-text').textContent = `Division ${currentUser.division} (${br}) • Practical Batch ${currentUser.batch} • Official Master Timetable`;
+      } else {
+        document.getElementById('nav-user-meta').textContent = `${currentUser.name} (${currentUser.abbr}) • Faculty`;
+        document.getElementById('sidebar-role-label').textContent = `Faculty Portal • ${currentUser.abbr}`;
+        document.getElementById('banner-welcome-text').textContent = `Welcome, ${currentUser.name}`;
+        document.getElementById('banner-sub-text').textContent = `Faculty Code: ${currentUser.abbr} • Live Schedule Across All 18 Divisions (A–R)`;
+      }
+    }
+
+    function buildSidebar() {
+      const tabs = currentUser.role === 'student' ? STUDENT_TABS : TEACHER_TABS;
+      document.getElementById('sidebar-nav').innerHTML = tabs.map(t => `
+        <button id="nav-btn-${t.id}" onclick="switchTab('${t.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-pccoe-navy transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${t.icon}"/></svg>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function switchTab(tabId, playSound = true) {
+      if (playSound) SoundFX.tab();
+      activeTab = tabId;
+      document.querySelectorAll('#sidebar-nav button').forEach(b => b.classList.remove('nav-item-active'));
+      const btn = document.getElementById(`nav-btn-${tabId}`);
+      if (btn) btn.classList.add('nav-item-active');
+      if (!document.getElementById('dashboard-sidebar').classList.contains('-translate-x-full') && window.innerWidth < 1024) toggleMobileSidebar();
+      renderActiveTab();
+    }
+
+    function updateTopAlertBanner() {
+      const banner = document.getElementById('top-alert-banner');
+      if (!state.alerts.length) { banner.classList.add('hidden'); return; }
+      const latest = state.alerts[0];
+      document.getElementById('top-alert-text').textContent = `${latest.title} — ${latest.message}`;
+      banner.classList.remove('hidden');
+    }
+
+    function renderActiveTab() {
+      if (!currentUser) return;
+      const area = document.getElementById('tab-content-area');
+      const map = {
+        'stu-timetable': renderStudentTimetable,
+        'stu-occupancy': renderClassroomOccupancy,
+        'stu-alerts': renderStudentAlerts,
+        'stu-faculty': renderFacultyTrack,
+        'stu-topics': renderClassTopics,
+        'stu-exams': renderStudentExams,
+        'stu-todos': renderTodoList,
+        'stu-announcements': renderStudentAnnouncements,
+        'stu-marks': renderStudentMarks,
+        'tea-timetable': renderTeacherTimetable,
+        'tea-swap': renderTeacherSwap,
+        'tea-availability': renderTeacherAvailability,
+        'tea-exams': renderTeacherExams,
+        'tea-announcements': renderTeacherAnnouncements,
+        'tea-marks': renderTeacherMarks,
+        'tea-todos': renderTodoList
+      };
+      if (map[activeTab]) area.innerHTML = map[activeTab]();
+    }
+
+    /* -------------------------------------------------------------------
+       9. STUDENT VIEWS (ALL 12 FEATURES WITH SMART BATCH PARSING)
+    ------------------------------------------------------------------- */
+    function statusBadge(status) {
+      const s = {
+        'Scheduled': 'bg-sky-100 text-sky-800 border-sky-200',
+        'Ongoing': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        'Completed': 'bg-slate-200 text-slate-700 border-slate-300',
+        'Cancelled': 'bg-rose-100 text-rose-700 border-rose-300'
+      };
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${s[status] || s.Scheduled}">${escapeHtml(status)}</span>`;
+    }
+
+    function renderStudentTimetable() {
+      const myDiv = currentUser.division;
+      const myBatch = String(currentUser.batch);
+      const dayLecs = getMergedLectures()
+        .filter(l => l.division === myDiv && l.day === selectedDay)
+        .sort((a, b) => a.startSlot - b.startSlot);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Daily Timetable — Div ${escapeHtml(myDiv)} (${escapeHtml(DIV_META[myDiv]?.branch || '')}) • Batch ${escapeHtml(myBatch)}</h3>
+              <p class="text-xs text-slate-500">Exact official Master Timetable codes with smart Batch ${escapeHtml(myBatch)} highlighting.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+              ${DAYS.map(d => `<button onclick="selectDay('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${selectedDay === d ? 'bg-pccoe-cyan text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">${d.slice(0,3)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${dayLecs.map(l => {
+              const isLunch = l.subject === 'Lunch';
+              const isEmp = l.subject === 'Empowerment Hour';
+              const isSelf = l.subject.includes('#');
+              const batchInfo = parseBatchAssignment(l.subject, l.faculty, l.room, myBatch);
+
+              if (isLunch) {
+                return `
+                  <div class="md:col-span-2 rounded-2xl bg-slate-200/70 border border-slate-300 px-5 py-3 flex items-center justify-between">
+                    <span class="font-mono text-xs font-bold text-slate-700">${formatSlotRange(l.startSlot, l.span)}</span>
+                    <span class="font-display font-extrabold text-sm text-slate-700 uppercase tracking-wider">Lunch Break</span>
+                    <span class="text-xs text-slate-500">1 Hour</span>
+                  </div>`;
+              }
+
+              return `
+                <div class="card-hover bg-white rounded-2xl p-5 border ${l.status === 'Cancelled' ? 'border-rose-300 bg-rose-50/40' : l.swapped ? 'border-indigo-300' : l.span === 2 ? 'border-sky-300' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-pccoe-navy">
+                        ${formatSlotRange(l.startSlot, l.span)} ${l.span === 2 ? '• 2 Hr Lab' : ''}
+                      </span>
+                      <div class="flex flex-wrap gap-1.5 justify-end">
+                        ${!isEmp ? statusBadge(l.status) : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Empowerment</span>'}
+                        ${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Self-Learning (#)</span>' : ''}
+                        ${l.swapped ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">Swapped</span>` : ''}
+                        ${l.shifted ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Shifted</span>` : ''}
+                      </div>
+                    </div>
+
+                    <h4 class="font-display text-lg font-extrabold text-pccoe-navy ${l.status === 'Cancelled' ? 'line-through text-rose-700' : ''}">
+                      ${escapeHtml(l.subject)}
+                    </h4>
+                    ${l.faculty ? `<p class="text-xs font-semibold text-slate-600 mt-0.5">Faculty: <strong class="font-mono text-pccoe-navy">${escapeHtml(l.faculty)}</strong></p>` : ''}
+
+                    <!-- Smart Batch Assignment Highlight -->
+                    ${batchInfo.isBatchCell ? (batchInfo.free ? `
+                      <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                        Batch ${escapeHtml(myBatch)}: Free Slot (No practical scheduled for your batch)
+                      </div>
+                    ` : `
+                      <div class="mt-2.5 p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs space-y-0.5">
+                        <p class="font-extrabold text-pccoe-navy">Your Batch ${escapeHtml(myBatch)}: <span class="text-pccoe-cyan">${escapeHtml(batchInfo.subject)}</span> • Faculty: <span class="font-mono">${escapeHtml(batchInfo.faculty)}</span></p>
+                        <p class="font-mono font-bold text-sky-900">Room: ${escapeHtml(batchInfo.room)} <span class="font-sans font-normal text-slate-600">(${escapeHtml(decodeRoomCode(batchInfo.room))})</span></p>
+                      </div>
+                    `) : (l.room ? `
+                      <div class="mt-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-xs font-extrabold text-pccoe-cyan font-mono">${escapeHtml(l.room)}</span>
+                        <p class="text-[11px] text-slate-500">${escapeHtml(decodeRoomCode(l.room))}</p>
+                      </div>
+                    ` : '')}
+
+                    ${l.status === 'Cancelled' && l.cancelReason ? `<p class="mt-2 text-xs font-semibold text-rose-600">Reason: ${escapeHtml(l.cancelReason)}</p>` : ''}
+                  </div>
+
+                  ${!isEmp ? `
+                    <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <p class="text-xs text-slate-600 truncate"><strong class="text-slate-800">Class Schedule:</strong> ${escapeHtml(l.topic || 'As per FY syllabus')}</p>
+                      <button onclick="lookupWikiConcept('${escapeHtml(l.topic || l.subject.replace(/[-#123]/g,' ')).replace(/'/g, "\\'")}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-pccoe-cyan text-[11px] font-bold border border-sky-200 cursor-pointer">Wiki API</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClassroomOccupancy() {
+      const occupiedMap = {};
+      getMergedLectures()
+        .filter(l => l.day === selectedOccDay && l.status !== 'Cancelled' && l.room && l.startSlot <= selectedOccSlot && selectedOccSlot < (l.startSlot + l.span))
+        .forEach(l => {
+          const rooms = l.room.split('/').map(r => r.trim()).filter(Boolean);
+          const subs = l.subject.split('/').map(s => s.trim());
+          const facs = l.faculty.split('/').map(f => f.trim());
+          rooms.forEach((rm, idx) => {
+            occupiedMap[rm.toUpperCase()] = {
+              division: l.division,
+              subject: subs[idx] || l.subject,
+              faculty: facs[idx] || l.faculty
+            };
+          });
+        });
+
+      const visibleRooms = ALL_ROOMS.filter(r => {
+        const isOcc = !!occupiedMap[r.toUpperCase()];
+        if (occFilter === 'FREE') return !isOcc;
+        if (occFilter === 'OCCUPIED') return isOcc;
+        return true;
+      });
+
+      const occCount = ALL_ROOMS.filter(r => !!occupiedMap[r.toUpperCase()]).length;
+      const freeCount = ALL_ROOMS.length - occCount;
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display text-xl font-extrabold text-pccoe-navy">All-Campus Classroom Occupancy Finder (${ALL_ROOMS.length} Rooms)</h3>
+                <p class="text-xs text-slate-500">Dynamically checks all 18 divisions (A–R), 2-hour labs, and live teacher shifts/cancellations.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select onchange="selectedOccDay = this.value; SoundFX.click(); renderActiveTab();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  ${DAYS.map(d => `<option value="${d}" ${selectedOccDay === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <select onchange="selectedOccSlot = Number(this.value); SoundFX.click(); renderActiveTab();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white font-mono">
+                  ${SLOTS.map((t, i) => `<option value="${i}" ${selectedOccSlot === i ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex gap-2">
+                <button onclick="occFilter='ALL'; SoundFX.click(); renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${occFilter==='ALL'?'bg-pccoe-navy text-white':'bg-slate-100 text-slate-600'}">All (${ALL_ROOMS.length})</button>
+                <button onclick="occFilter='FREE'; SoundFX.click(); renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${occFilter==='FREE'?'bg-emerald-600 text-white':'bg-emerald-50 text-emerald-700'}">Free (${freeCount})</button>
+                <button onclick="occFilter='OCCUPIED'; SoundFX.click(); renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${occFilter==='OCCUPIED'?'bg-rose-600 text-white':'bg-rose-50 text-rose-700'}">Occupied (${occCount})</button>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <input oninput="document.getElementById('room-dec-out').textContent = decodeRoomCode(this.value || '6417L')" type="text" placeholder="Decode room (e.g. 9407DH)..." class="px-3 py-1.5 rounded-xl border border-sky-300 font-mono font-bold uppercase w-48 outline-none" />
+                <span id="room-dec-out" class="font-semibold text-pccoe-cyan hidden sm:inline">${decodeRoomCode('6417L')}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+            ${visibleRooms.map(room => {
+              const occ = occupiedMap[room.toUpperCase()];
+              return `
+                <div class="rounded-2xl p-4 border-2 ${occ ? 'bg-rose-50/70 border-rose-300' : 'bg-emerald-50/70 border-emerald-300'} shadow-sm">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-sm font-extrabold text-pccoe-navy">${room}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${occ ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">${occ ? 'OCCUPIED' : 'FREE'}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mb-2">${decodeRoomCode(room)}</p>
+                  ${occ ? `
+                    <div class="pt-2 border-t border-rose-200 text-xs text-rose-900">
+                      <p class="font-bold">Div ${escapeHtml(occ.division)} • ${escapeHtml(occ.subject)}</p>
+                      <p class="text-[11px] font-mono">Faculty: ${escapeHtml(occ.faculty)}</p>
+                    </div>
+                  ` : `<p class="pt-2 border-t border-emerald-200 text-[11px] font-semibold text-emerald-800">Available this hour</p>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentAlerts() {
+      return `
+        <div class="space-y-4">
+          <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Lecture Shift, Swap, Absence &amp; Cancellation Alerts</h3>
+          ${state.alerts.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-sm text-slate-500">No shifts or cancellations reported yet. All classes running as per Master Timetable.</div>` : `
+            <div class="space-y-3">
+              ${state.alerts.map(a => `
+                <div class="bg-white rounded-2xl p-4 border-l-4 ${a.type === 'cancel' ? 'border-l-rose-500' : a.type === 'swap' ? 'border-l-indigo-500' : 'border-l-amber-500'} border border-slate-200 shadow-sm flex items-start justify-between gap-3">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Div ${escapeHtml(a.division || 'All')} • ${escapeHtml(a.type || 'Update')}</span>
+                    <h4 class="font-bold text-pccoe-navy text-sm mt-1">${escapeHtml(a.title)}</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(a.message)}</p>
+                  </div>
+                  <span class="text-[11px] text-slate-400 shrink-0">${a.timeStr || ''}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderFacultyTrack() {
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Faculty Track Directory (${ALL_FACULTY_CODES.length} Official Codes)</h3>
+              <p class="text-xs text-slate-500">Search any official faculty abbreviation (e.g. SSM, SV, AB, MBK, PPJ, BSS) for availability &amp; doubt hours.</p>
+            </div>
+            <input oninput="filterFacultyCards(this.value)" type="text" placeholder="Search faculty code (SSM, AB, PPJ)..." class="px-4 py-2 rounded-xl border border-slate-300 text-xs bg-white sm:w-64 outline-none focus:border-pccoe-cyan" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            ${ALL_FACULTY_CODES.map(code => {
+              const info = state.facultyTrack[code] || { status: 'Available', cabin: 'AS&H Dept, Building 6', doubtTime: 'Check with faculty', doubtLocation: 'Staff Room', unavailableAfter: '', note: '' };
+              const badge = info.status === 'Available' ? 'bg-emerald-100 text-emerald-800' : info.status === 'Absent Today' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+              return `
+                <div class="fac-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2" data-search="${code.toLowerCase()} ${(info.name||'').toLowerCase()}">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-pccoe-navy text-white">${code}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${escapeHtml(info.status)}</span>
+                  </div>
+                  ${info.name ? `<p class="text-xs font-bold text-pccoe-navy">${escapeHtml(info.name)}</p>` : ''}
+                  ${info.unavailableAfter ? `<p class="text-[11px] font-bold text-rose-600">Unavailable after: ${escapeHtml(info.unavailableAfter)}</p>` : ''}
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] space-y-0.5">
+                    <p><strong>Cabin:</strong> ${escapeHtml(info.cabin)}</p>
+                    <p><strong>Doubts:</strong> <span class="text-emerald-700 font-bold">${escapeHtml(info.doubtTime)}</span> (${escapeHtml(info.doubtLocation)})</p>
+                    ${info.note ? `<p class="text-slate-500 italic">"${escapeHtml(info.note)}"</p>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function filterFacultyCards(q) {
+      const t = q.trim().toLowerCase();
+      document.querySelectorAll('.fac-card').forEach(c => c.classList.toggle('hidden', t && !c.dataset.search.includes(t)));
+    }
+
+    function renderClassTopics() {
+      const myLecs = getMergedLectures().filter(l => l.division === currentUser.division && l.subject !== 'Lunch' && l.subject !== 'Empowerment Hour');
+      return `
+        <div class="space-y-4">
+          <div>
+            <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Class Schedule — Topics to be Covered (Div ${escapeHtml(currentUser.division)})</h3>
+            <p class="text-xs text-slate-500">Topics updated by teachers appear here in real time. Click Wiki API for instant concept notes.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${myLecs.map(l => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-bold text-pccoe-cyan">${l.day} • ${formatSlotRange(l.startSlot, l.span)}</span>
+                    <span class="font-mono font-bold text-slate-500">${escapeHtml(l.faculty)}</span>
+                  </div>
+                  <h4 class="font-display font-bold text-pccoe-navy text-sm">${escapeHtml(l.subject)}</h4>
+                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(l.topic || 'As per official syllabus (Teacher can update topic)')}</p>
+                </div>
+                <button onclick="lookupWikiConcept('${escapeHtml(l.topic || l.subject.replace(/[-#123]/g,' ')).replace(/'/g, "\\'")}')" class="self-start px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-pccoe-cyan text-[11px] font-bold border border-sky-200 cursor-pointer">Explain via Wikipedia API</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentExams() {
+      const list = state.exams.filter(ex => ex.division === 'All' || ex.division === currentUser.division);
+      return `
+        <div class="space-y-4">
+          <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Upcoming Exam Notifications</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.map(ex => {
+              const dl = Math.ceil((new Date(ex.date) - new Date()) / 86400000);
+              return `
+                <div class="card-hover bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-pccoe-navy text-white text-xs font-extrabold">${escapeHtml(ex.subject)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${dl <= 5 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${dl > 0 ? `In ${dl} days` : dl === 0 ? 'Today' : 'Done'}</span>
+                  </div>
+                  <div class="text-xs text-slate-600 space-y-1">
+                    <p><strong>Date:</strong> ${escapeHtml(ex.date)} • <strong>Time:</strong> ${escapeHtml(ex.time)}</p>
+                    <p><strong>Room:</strong> <span class="font-mono font-bold text-pccoe-cyan">${escapeHtml(ex.room)}</span> (${decodeRoomCode(ex.room)})</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <p class="font-bold text-slate-700 mb-1">Syllabus:</p>
+                    <p class="text-slate-600">${escapeHtml(ex.syllabus)}</p>
+                    <button onclick="lookupWikiConcept('${escapeHtml(ex.syllabus).replace(/'/g, "\\'")}')" class="mt-2 text-[11px] font-bold text-pccoe-cyan hover:underline cursor-pointer">Quick Wiki Lookup →</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentAnnouncements() {
+      const list = state.announcements.filter(a => a.division === 'All' || a.division === currentUser.division);
+      return `
+        <div class="space-y-4">
+          <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Announcements &amp; Submission Deadlines</h3>
+          <div class="space-y-3">
+            ${list.map(a => `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${a.priority === 'High' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-800'}">${escapeHtml(a.priority)} Priority • Div ${escapeHtml(a.division)}</span>
+                  ${a.dueDate ? `<span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">Due: ${escapeHtml(a.dueDate)}</span>` : ''}
+                </div>
+                <h4 class="font-display text-base font-extrabold text-pccoe-navy">${escapeHtml(a.title)}</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHtml(a.body)}</p>
+                <p class="text-[11px] font-semibold text-slate-400 mt-2">Posted by: ${escapeHtml(a.author || 'Faculty')}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function getGradeInfo(marks) {
+      const m = Number(marks);
+      if (m >= 90) return { grade: 'O', gp: 10, color: 'text-emerald-700 bg-emerald-100' };
+      if (m >= 80) return { grade: 'A+', gp: 9, color: 'text-sky-700 bg-sky-100' };
+      if (m >= 70) return { grade: 'A', gp: 8, color: 'text-indigo-700 bg-indigo-100' };
+      if (m >= 60) return { grade: 'B+', gp: 7, color: 'text-amber-700 bg-amber-100' };
+      if (m >= 55) return { grade: 'B', gp: 6, color: 'text-amber-700 bg-amber-100' };
+      if (m >= 50) return { grade: 'C', gp: 5, color: 'text-orange-700 bg-orange-100' };
+      if (m >= 40) return { grade: 'P', gp: 4, color: 'text-slate-700 bg-slate-200' };
+      return { grade: 'F', gp: 0, color: 'text-rose-700 bg-rose-100' };
+    }
+
+    function renderStudentMarks() {
+      const myMarks = state.marks.filter(m => m.prn.toUpperCase() === currentUser.prn.toUpperCase());
+      let totalCreds = 0, weighted = 0;
+      myMarks.forEach(m => { const g = getGradeInfo(m.marks); totalCreds += Number(m.credits||3); weighted += Number(m.credits||3) * g.gp; });
+      const sgpa = totalCreds > 0 ? (weighted / totalCreds).toFixed(2) : null;
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Examination Marks &amp; PCCOE SGPA/CGPA</h3>
+              <p class="text-xs text-slate-500">Synced for PRN <strong class="font-mono text-pccoe-navy">${escapeHtml(currentUser.prn)}</strong>.</p>
+            </div>
+            ${sgpa ? `<button onclick="SoundFX.sgpaReveal(); showToast('Congratulations! Your SGPA is ${sgpa} / 10.00', 'success');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pccoe-gold to-amber-500 text-white text-xs font-extrabold shadow cursor-pointer">Celebrate SGPA</button>` : ''}
+          </div>
+          ${myMarks.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-sm text-slate-500">No marks uploaded yet for PRN <strong>${escapeHtml(currentUser.prn)}</strong>. Try Demo Student PRN <code>126B1N0045</code>!</div>` : `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold border-b border-slate-200">
+                    <tr><th class="px-4 py-3">Subject</th><th class="px-4 py-3">Credits</th><th class="px-4 py-3">Marks/100</th><th class="px-4 py-3">Grade</th><th class="px-4 py-3">GP</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${myMarks.map(m => { const g = getGradeInfo(m.marks); return `<tr><td class="px-4 py-3 font-bold text-pccoe-navy">${escapeHtml(m.subject)}</td><td class="px-4 py-3 font-mono">${escapeHtml(m.credits)}</td><td class="px-4 py-3 font-mono font-bold">${escapeHtml(m.marks)}</td><td class="px-4 py-3"><span class="px-2 py-0.5 rounded font-bold text-xs ${g.color}">${g.grade}</span></td><td class="px-4 py-3 font-mono font-bold">${g.gp}</td></tr>`; }).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="rounded-3xl hero-gradient text-white p-6 shadow-lg flex flex-col justify-between space-y-4">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Credit-Weighted Result</span>
+                  <div class="mt-2 flex items-baseline gap-2"><span class="font-display text-5xl font-extrabold text-pccoe-gold">${sgpa}</span><span class="text-sm text-sky-200">/ 10.00 SGPA</span></div>
+                  <p class="text-xs text-sky-100/80 mt-2">Total Credits: <strong>${totalCreds}</strong></p>
+                </div>
+                <div class="pt-4 border-t border-white/15 space-y-2">
+                  <label class="block text-[11px] font-bold text-sky-200">Prior Sem SGPA (Optional CGPA)</label>
+                  <div class="flex gap-2">
+                    <input id="prior-sgpa-input" type="number" step="0.01" min="0" max="10" placeholder="e.g. 8.90" class="w-full px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs outline-none" />
+                    <button onclick="calcCgpa(${sgpa})" class="px-3 py-1.5 rounded-xl bg-pccoe-gold text-pccoe-navy font-extrabold text-xs cursor-pointer">Calc</button>
+                  </div>
+                  <p id="cgpa-result-text" class="text-xs font-bold text-emerald-300"></p>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function calcCgpa(cur) {
+      const p = parseFloat(document.getElementById('prior-sgpa-input').value);
+      if (isNaN(p) || p < 0 || p > 10) { SoundFX.error(); showToast('Enter valid SGPA (0–10)', 'error'); return; }
+      SoundFX.sgpaReveal();
+      document.getElementById('cgpa-result-text').textContent = `Cumulative CGPA: ${((p + Number(cur)) / 2).toFixed(2)} / 10.00`;
+    }
+
+    /* -------------------------------------------------------------------
+       10. SHARED TO-DO LIST (ADD / EDIT / CHECK / DELETE)
+    ------------------------------------------------------------------- */
+    function renderTodoList() {
+      const myTodos = state.todos.filter(t => t.prn === currentUser.prn);
+      return `
+        <div class="max-w-3xl space-y-5">
+          <div>
+            <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Personal To-Do List</h3>
+            <p class="text-xs text-slate-500">Persisted permanently under PRN ${escapeHtml(currentUser.prn)}.</p>
+          </div>
+          <form onsubmit="addTodoItem(event)" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2.5">
+            <input id="todo-input" type="text" required placeholder="Add a new task..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-pccoe-cyan" />
+            <select id="todo-priority" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="Normal">Normal</option>
+              <option value="High">High Priority</option>
+            </select>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pccoe-cyan text-white font-bold text-sm cursor-pointer">Add Task</button>
+          </form>
+          <div class="space-y-2.5">
+            ${myTodos.length === 0 ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-xs text-slate-500">No tasks yet. Add one above!</div>` : myTodos.map(t => `
+              <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+                <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                  <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem('${t.id}', ${!t.done})" class="w-4 h-4 accent-pccoe-cyan cursor-pointer" />
+                  <span class="text-sm font-medium truncate ${t.done ? 'line-through text-slate-400' : 'text-pccoe-navy'}">${escapeHtml(t.text)}</span>
+                  ${t.priority === 'High' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">High</span>` : ''}
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openEditTodoModal('${t.id}')" class="px-2 py-1 rounded-lg text-pccoe-cyan hover:bg-sky-50 text-xs font-bold cursor-pointer">Edit</button>
+                  <button onclick="deleteTodoItem('${t.id}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 text-xs font-bold cursor-pointer">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addTodoItem(e) {
+      e.preventDefault();
+      const inp = document.getElementById('todo-input');
+      const id = `todo_${Date.now()}`;
+      await dbSave('todos', id, { id, prn: currentUser.prn, text: inp.value.trim(), priority: document.getElementById('todo-priority').value, done: false, createdAt: Date.now() });
+      inp.value = ''; SoundFX.add(); showToast('Task added!', 'success');
+    }
+    async function toggleTodoItem(id, done) {
+      const t = state.todos.find(x => x.id === id); if (!t) return;
+      await dbSave('todos', id, { ...t, done });
+      if (done) SoundFX.todoComplete(); else SoundFX.click();
+    }
+    function openEditTodoModal(id) {
+      const t = state.todos.find(x => x.id === id); if (!t) return;
+      SoundFX.click();
+      openModal(`
+        <div class="p-6">
+          <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-3">Edit Task</h3>
+          <form onsubmit="saveEditedTodo(event, '${id}')" class="space-y-3">
+            <input id="ed-todo-txt" type="text" required value="${escapeHtml(t.text)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-pccoe-cyan text-white text-xs font-bold cursor-pointer">Save</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+    async function saveEditedTodo(e, id) {
+      e.preventDefault();
+      const t = state.todos.find(x => x.id === id); if (!t) return;
+      await dbSave('todos', id, { ...t, text: document.getElementById('ed-todo-txt').value.trim() });
+      SoundFX.save(); closeModal(); showToast('Task updated!', 'success');
+    }
+    async function deleteTodoItem(id) { await dbDelete('todos', id); SoundFX.delete(); showToast('Task deleted.', 'info'); }
+
+    /* -------------------------------------------------------------------
+       11. TEACHER VIEWS (ALL 13 FEATURES)
+    ------------------------------------------------------------------- */
+    async function pushAlert(division, type, title, message) {
+      const id = `alert_${Date.now()}`;
+      const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      await dbSave('alerts', id, { id, division, type, title, message, timeStr, timestamp: Date.now() });
+      SoundFX.notify();
+    }
+
+    function renderTeacherTimetable() {
+      const myAbbr = (currentUser.abbr || '').toUpperCase();
+      const allLecs = getMergedLectures().filter(l => l.day === selectedDay && l.subject !== 'Lunch');
+      const filtered = (teacherViewMode === 'my')
+        ? allLecs.filter(l => l.faculty.split('/').map(f => f.trim().toUpperCase()).includes(myAbbr))
+        : allLecs.filter(l => l.division === teacherDivFilter);
+      filtered.sort((a, b) => a.startSlot - b.startSlot);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Manage Timetable &amp; Live Status</h3>
+              <p class="text-xs text-slate-500">Showing ${teacherViewMode === 'my' ? `all classes for ${myAbbr} across all 18 divisions` : `Division ${teacherDivFilter} master timetable`}.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="teacherViewMode='my'; SoundFX.click(); renderActiveTab();" class="px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ${teacherViewMode==='my'?'bg-pccoe-navy text-white':'bg-white border border-slate-300 text-slate-700'}">My Schedule (${escapeHtml(myAbbr)})</button>
+              <button onclick="teacherViewMode='div'; SoundFX.click(); renderActiveTab();" class="px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ${teacherViewMode==='div'?'bg-pccoe-navy text-white':'bg-white border border-slate-300 text-slate-700'}">By Division</button>
+              ${teacherViewMode === 'div' ? `
+                <select onchange="teacherDivFilter=this.value; SoundFX.click(); renderActiveTab();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  ${DIVISIONS.map(d => `<option value="${d}" ${teacherDivFilter===d?'selected':''}>Div ${d} (${DIV_META[d].branch})</option>`).join('')}
+                </select>
+              ` : ''}
+              <button onclick="openExtraLectureModal()" class="px-4 py-2 rounded-xl bg-pccoe-cyan hover:bg-sky-600 text-white text-xs font-bold shadow cursor-pointer">+ Add Extra Lecture</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 w-fit">
+            ${DAYS.map(d => `<button onclick="selectDay('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${selectedDay === d ? 'bg-pccoe-navy text-white' : 'text-slate-600 hover:bg-slate-100'}">${d}</button>`).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-sm text-slate-500">No classes found for this filter on ${selectedDay}.</div>` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(l => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-pccoe-navy">Div ${l.division} • ${formatSlotRange(l.startSlot, l.span)}</span>
+                    ${statusBadge(l.status)}
+                  </div>
+                  <div>
+                    <h4 class="font-display text-base font-extrabold text-pccoe-navy">${escapeHtml(l.subject)}</h4>
+                    <p class="text-xs text-slate-600">Faculty: <strong class="font-mono">${escapeHtml(l.faculty || '-')}</strong> • Room: <strong class="font-mono text-pccoe-cyan">${escapeHtml(l.room || 'Self-Learning')}</strong></p>
+                    <p class="text-xs text-slate-500 mt-1">Topic: ${escapeHtml(l.topic || 'Not set')}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                    <select onchange="quickUpdateLectureStatus('${l.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50">
+                      ${['Scheduled','Ongoing','Completed','Cancelled'].map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                    <button onclick="openEditLectureModal('${l.id}')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-pccoe-cyan text-xs font-bold border border-sky-200 cursor-pointer">Edit / Shift / Topic</button>
+                    <button onclick="deleteLecture('${l.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 cursor-pointer">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function quickUpdateLectureStatus(id, newStatus) {
+      const lec = getMergedLectures().find(l => l.id === id); if (!lec) return;
+      await dbSave('overrides', id, { ...lec, status: newStatus });
+      if (newStatus === 'Cancelled') {
+        SoundFX.cancel();
+        await pushAlert(lec.division, 'cancel', `Class Cancelled: ${lec.subject}`, `Div ${lec.division} • ${lec.day} (${formatSlotRange(lec.startSlot, lec.span)}) cancelled by ${currentUser.abbr}.`);
+      } else { SoundFX.save(); }
+      showToast(`Status updated to ${newStatus}`, 'success');
+    }
+
+    function openEditLectureModal(id) {
+      const lec = getMergedLectures().find(l => l.id === id); if (!lec) return;
+      SoundFX.click();
+      openModal(`
+        <div class="p-6">
+          <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-4">Edit Lecture — ${escapeHtml(lec.subject)} (Div ${lec.division})</h3>
+          <form onsubmit="saveEditedLecture(event, '${id}')" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Start Slot</label>
+                <select id="ed-lec-slot" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white">
+                  ${SLOTS.map((t, i) => `<option value="${i}" ${lec.startSlot === i ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Room / Lab</label>
+                <input id="ed-lec-room" type="text" value="${escapeHtml(lec.room)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Class Schedule / Topic to be Covered</label>
+              <input id="ed-lec-topic" type="text" value="${escapeHtml(lec.topic || '')}" placeholder="e.g. Recursion & Pointers in C" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cancellation Reason (Optional)</label>
+              <input id="ed-lec-reason" type="text" value="${escapeHtml(lec.cancelReason || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-pccoe-cyan text-white text-xs font-bold cursor-pointer">Save &amp; Notify Students</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function saveEditedLecture(e, id) {
+      e.preventDefault();
+      const lec = getMergedLectures().find(l => l.id === id);
+      const newSlot = Number(document.getElementById('ed-lec-slot').value);
+      const newRoom = document.getElementById('ed-lec-room').value.trim().toUpperCase();
+      const newTopic = document.getElementById('ed-lec-topic').value.trim();
+      const newReason = document.getElementById('ed-lec-reason').value.trim();
+      const shifted = newSlot !== lec.startSlot || newRoom !== lec.room;
+
+      await dbSave('overrides', id, { ...lec, startSlot: newSlot, room: newRoom, topic: newTopic, cancelReason: newReason, shifted: shifted || lec.shifted });
+      SoundFX.save();
+      if (shifted) {
+        await pushAlert(lec.division, 'shift', `Lecture Shifted: ${lec.subject}`, `Div ${lec.division} moved to ${newRoom || 'TBD'} at ${formatSlotRange(newSlot, lec.span)} on ${lec.day}.`);
+      }
+      closeModal(); showToast('Lecture updated & synced!', 'success');
+    }
+
+    function openExtraLectureModal() {
+      SoundFX.click();
+      openModal(`
+        <div class="p-6">
+          <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-4">Add Extra Lecture</h3>
+          <form onsubmit="saveExtraLecture(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <select id="ext-div" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                ${DIVISIONS.map(d => `<option value="${d}" ${d === 'N' ? 'selected' : ''}>Div ${d} (${DIV_META[d].branch})</option>`).join('')}
+              </select>
+              <select id="ext-day" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                ${DAYS.map(d => `<option value="${d}" ${d === selectedDay ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <select id="ext-slot" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white">
+                ${SLOTS.map((t, i) => `<option value="${i}">${t}</option>`).join('')}
+              </select>
+              <input id="ext-room" type="text" required placeholder="Room (e.g. 6501CR)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+            </div>
+            <input id="ext-sub" type="text" required placeholder="Subject (e.g. CTPS Extra)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="ext-topic" type="text" required placeholder="Topic to be covered..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-pccoe-cyan text-white text-xs font-bold cursor-pointer">Add Extra Lecture</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function saveExtraLecture(e) {
+      e.preventDefault();
+      const id = `extra_${Date.now()}`;
+      const lec = {
+        id,
+        division: document.getElementById('ext-div').value,
+        day: document.getElementById('ext-day').value,
+        startSlot: Number(document.getElementById('ext-slot').value),
+        span: 1,
+        subject: document.getElementById('ext-sub').value.trim(),
+        faculty: currentUser.abbr || currentUser.name,
+        room: document.getElementById('ext-room').value.trim().toUpperCase(),
+        status: 'Scheduled',
+        topic: document.getElementById('ext-topic').value.trim(),
+        swapped: false, shifted: false, cancelReason: ''
+      };
+      await dbSave('overrides', id, lec);
+      SoundFX.add();
+      await pushAlert(lec.division, 'extra', `Extra Lecture: ${lec.subject}`, `Div ${lec.division} • ${lec.day} (${formatSlotRange(lec.startSlot, 1)}) in ${lec.room} by ${lec.faculty}.`);
+      closeModal(); showToast('Extra lecture added!', 'success');
+    }
+
+    async function deleteLecture(id) {
+      await dbSave('overrides', id, { id, deleted: true });
+      SoundFX.delete(); showToast('Lecture removed.', 'info');
+    }
+
+    function renderTeacherSwap() {
+      const divLecs = getMergedLectures().filter(l => l.day === selectedDay && l.division === teacherDivFilter && l.subject !== 'Lunch').sort((a,b) => a.startSlot - b.startSlot);
+      return `
+        <div class="max-w-2xl bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Swap Lectures Tool</h3>
+            <p class="text-xs text-slate-500">Swap any two lectures (e.g. CTPS ↔ LAUC). Students see the swapped indicator immediately.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select onchange="teacherDivFilter=this.value; SoundFX.click(); renderActiveTab();" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              ${DIVISIONS.map(d => `<option value="${d}" ${teacherDivFilter===d?'selected':''}>Div ${d} (${DIV_META[d].branch})</option>`).join('')}
+            </select>
+            ${DAYS.map(d => `<button onclick="selectDay('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${selectedDay === d ? 'bg-pccoe-navy text-white' : 'bg-slate-100 text-slate-600'}">${d.slice(0,3)}</button>`).join('')}
+          </div>
+          <form onsubmit="executeLectureSwap(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Lecture A</label>
+              <select id="swap-a" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                ${divLecs.map(l => `<option value="${l.id}">${formatSlotRange(l.startSlot, l.span)} | ${l.subject} (${l.faculty})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Lecture B</label>
+              <select id="swap-b" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                ${divLecs.map((l, i) => `<option value="${l.id}" ${i === 1 ? 'selected' : ''}>${formatSlotRange(l.startSlot, l.span)} | ${l.subject} (${l.faculty})</option>`).join('')}
+              </select>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-pccoe-cyan text-white font-bold text-sm shadow cursor-pointer">Swap Lectures &amp; Notify Students</button>
+          </form>
+        </div>
+      `;
+    }
+
+    async function executeLectureSwap(e) {
+      e.preventDefault();
+      const idA = document.getElementById('swap-a').value, idB = document.getElementById('swap-b').value;
+      if (idA === idB) { SoundFX.error(); showToast('Select two different lectures.', 'error'); return; }
+      const all = getMergedLectures();
+      const A = all.find(x => x.id === idA), B = all.find(x => x.id === idB);
+      if (!A || !B) return;
+      await dbSave('overrides', A.id, { ...A, subject: B.subject, faculty: B.faculty, topic: B.topic, swapped: true });
+      await dbSave('overrides', B.id, { ...B, subject: A.subject, faculty: A.faculty, topic: A.topic, swapped: true });
+      SoundFX.swap();
+      await pushAlert(A.division, 'swap', `Lectures Swapped: ${A.subject} ↔ ${B.subject}`, `Div ${A.division} (${A.day}): ${formatSlotRange(A.startSlot, A.span)} is now ${B.subject} and ${formatSlotRange(B.startSlot, B.span)} is now ${A.subject}.`);
+      showToast('Lectures swapped!', 'success');
+    }
+
+    function renderTeacherAvailability() {
+      const code = (currentUser.abbr || 'SSM').toUpperCase();
+      const cur = state.facultyTrack[code] || { name: currentUser.name, status: 'Available', unavailableAfter: '', cabin: 'Building 6, 4th Floor', doubtTime: '03:15 PM - 04:30 PM', doubtLocation: 'Staff Room', note: '' };
+      return `
+        <div class="max-w-2xl bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-display text-xl font-extrabold text-pccoe-navy">Availability, Absence Alert &amp; Doubt-Solving Hours (${code})</h3>
+            <p class="text-xs text-slate-500">Updates immediately on Student Faculty Track and optionally broadcasts an alert banner.</p>
+          </div>
+          <form onsubmit="saveFacultyAvailability(event, '${code}')" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+                <select id="fa-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                  ${['Available','In Class','Absent Today','Unavailable After Time'].map(s => `<option value="${s}" ${cur.status===s?'selected':''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Unavailable After (Optional)</label>
+                <input id="fa-unavail" type="text" value="${escapeHtml(cur.unavailableAfter||'')}" placeholder="e.g. 2:10 PM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Cabin Location</label>
+                <input id="fa-cabin" type="text" value="${escapeHtml(cur.cabin||'')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Doubt-Solving Location</label>
+                <input id="fa-dloc" type="text" value="${escapeHtml(cur.doubtLocation||'')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Doubt-Solving &amp; Assignment Checking Time</label>
+              <input id="fa-dtime" type="text" value="${escapeHtml(cur.doubtTime||'')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Note for Students</label>
+              <input id="fa-note" type="text" value="${escapeHtml(cur.note||'')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-pccoe-navy cursor-pointer">
+              <input id="fa-broadcast" type="checkbox" class="accent-pccoe-cyan" />
+              Broadcast instant Absence/Availability Alert banner to students
+            </label>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-pccoe-navy text-white font-bold text-sm shadow cursor-pointer">Save Availability</button>
+          </form>
+        </div>
+      `;
+    }
+
+    async function saveFacultyAvailability(e, code) {
+      e.preventDefault();
+      const status = document.getElementById('fa-status').value;
+      const unavail = document.getElementById('fa-unavail').value.trim();
+      const payload = {
+        id: code, name: currentUser.name, status, unavailableAfter: unavail,
+        cabin: document.getElementById('fa-cabin').value.trim(),
+        doubtLocation: document.getElementById('fa-dloc').value.trim(),
+        doubtTime: document.getElementById('fa-dtime').value.trim(),
+        note: document.getElementById('fa-note').value.trim()
+      };
+      await dbSave('facultyTrack', code, payload);
+      SoundFX.save();
+      if (document.getElementById('fa-broadcast').checked) {
+        await pushAlert('All', 'availability', `Faculty Update (${code}): ${status}`, `${currentUser.name} is ${status}${unavail ? ` after ${unavail}` : ''}. Doubts: ${payload.doubtTime} at ${payload.doubtLocation}.`);
+      }
+      showToast('Availability updated!', 'success');
+    }
+
+    function renderTeacherExams() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-3">Publish Exam Notification</h3>
+            <form onsubmit="addExamNotification(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <select id="ex-div" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="All">All Divisions</option>
+                ${DIVISIONS.map(d => `<option value="${d}">Div ${d}</option>`).join('')}
+              </select>
+              <input id="ex-sub" type="text" required placeholder="Subject (e.g. CTPS)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="ex-date" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="ex-time" type="text" required placeholder="Time (e.g. 10:00 AM - 11:30 AM)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="ex-room" type="text" required placeholder="Room (e.g. 6501CR)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+              <input id="ex-syl" type="text" required placeholder="Syllabus..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button type="submit" class="sm:col-span-2 lg:col-span-3 py-2.5 rounded-xl bg-pccoe-cyan text-white font-bold text-xs cursor-pointer">Publish Exam</button>
+            </form>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.exams.map(ex => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold text-pccoe-cyan">Div ${escapeHtml(ex.division)} • ${escapeHtml(ex.date)} • ${escapeHtml(ex.time)}</span>
+                  <h4 class="font-bold text-pccoe-navy text-sm">${escapeHtml(ex.subject)} — ${escapeHtml(ex.room)}</h4>
+                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(ex.syllabus)}</p>
+                </div>
+                <button onclick="deleteExam('${ex.id}')" class="text-xs font-bold text-rose-600 cursor-pointer">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addExamNotification(e) {
+      e.preventDefault();
+      const id = `ex_${Date.now()}`;
+      await dbSave('exams', id, { id, division: document.getElementById('ex-div').value, subject: document.getElementById('ex-sub').value.trim(), date: document.getElementById('ex-date').value, time: document.getElementById('ex-time').value.trim(), room: document.getElementById('ex-room').value.trim().toUpperCase(), syllabus: document.getElementById('ex-syl').value.trim() });
+      e.target.reset(); SoundFX.add(); showToast('Exam published!', 'success');
+    }
+    async function deleteExam(id) { await dbDelete('exams', id); SoundFX.delete(); showToast('Exam deleted.', 'info'); }
+
+    function renderTeacherAnnouncements() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-3">Post Announcement / Due Date</h3>
+            <form onsubmit="addAnnouncement(event)" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <select id="ann-div" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="All">All Divisions</option>
+                  ${DIVISIONS.map(d => `<option value="${d}">Div ${d}</option>`).join('')}
+                </select>
+                <select id="ann-prio" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="High">High Priority</option><option value="Medium">Medium Priority</option>
+                </select>
+                <input id="ann-due" type="date" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <input id="ann-title" type="text" required placeholder="Headline..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              <textarea id="ann-body" rows="2" required placeholder="Details..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-pccoe-navy text-white font-bold text-xs cursor-pointer">Post Notice</button>
+            </form>
+          </div>
+          <div class="space-y-3">
+            ${state.announcements.map(a => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold text-pccoe-cyan">Div ${escapeHtml(a.division)} • ${escapeHtml(a.priority)} • Due: ${escapeHtml(a.dueDate || 'N/A')}</span>
+                  <h4 class="font-bold text-pccoe-navy text-sm">${escapeHtml(a.title)}</h4>
+                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(a.body)}</p>
+                </div>
+                <button onclick="deleteAnnouncement('${a.id}')" class="text-xs font-bold text-rose-600 cursor-pointer">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addAnnouncement(e) {
+      e.preventDefault();
+      const id = `ann_${Date.now()}`;
+      await dbSave('announcements', id, { id, division: document.getElementById('ann-div').value, priority: document.getElementById('ann-prio').value, dueDate: document.getElementById('ann-due').value, title: document.getElementById('ann-title').value.trim(), body: document.getElementById('ann-body').value.trim(), author: currentUser.abbr || currentUser.name });
+      e.target.reset(); SoundFX.add(); showToast('Announcement posted!', 'success');
+    }
+    async function deleteAnnouncement(id) { await dbDelete('announcements', id); SoundFX.delete(); showToast('Announcement deleted.', 'info'); }
+
+    function renderTeacherMarks() {
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-display text-lg font-extrabold text-pccoe-navy mb-3">Enter Student Marks (By PRN)</h3>
+            <form onsubmit="saveStudentMark(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input id="mk-prn" type="text" maxlength="10" required placeholder="Student PRN (e.g. 126B1N0045)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+              <input id="mk-sub" type="text" required placeholder="Subject (e.g. CTPS, LAUC)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+              <select id="mk-cred" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="4">4 Credits</option><option value="3">3 Credits</option><option value="2">2 Credits</option><option value="1">1 Credit</option>
+              </select>
+              <input id="mk-val" type="number" min="0" max="100" required placeholder="Marks (0-100)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <button type="submit" class="py-2 rounded-xl bg-pccoe-cyan text-white font-bold text-xs cursor-pointer">Save Marks</button>
+            </form>
+          </div>
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold border-b border-slate-200">
+                <tr><th class="px-4 py-3">PRN</th><th class="px-4 py-3">Subject</th><th class="px-4 py-3">Credits</th><th class="px-4 py-3">Marks</th><th class="px-4 py-3">Grade</th><th class="px-4 py-3 text-right">Action</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.marks.map(m => { const g = getGradeInfo(m.marks); return `<tr><td class="px-4 py-3 font-mono font-bold text-pccoe-navy">${escapeHtml(m.prn)}</td><td class="px-4 py-3 font-semibold">${escapeHtml(m.subject)}</td><td class="px-4 py-3">${escapeHtml(m.credits)}</td><td class="px-4 py-3 font-mono font-bold">${escapeHtml(m.marks)}/100</td><td class="px-4 py-3"><span class="px-2 py-0.5 rounded font-bold ${g.color}">${g.grade}</span></td><td class="px-4 py-3 text-right"><button onclick="deleteMark('${m.id}')" class="text-rose-600 font-bold cursor-pointer">Delete</button></td></tr>`; }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveStudentMark(e) {
+      e.preventDefault();
+      const prn = document.getElementById('mk-prn').value.trim().toUpperCase();
+      if (!/^[A-Za-z0-9]{9,10}$/.test(prn)) { SoundFX.error(); showToast('Invalid Student PRN.', 'error'); return; }
+      const subject = document.getElementById('mk-sub').value.trim().toUpperCase();
+      const credits = Number(document.getElementById('mk-cred').value);
+      const marks = Number(document.getElementById('mk-val').value);
+      const id = `mk_${prn}_${subject.replace(/\s+/g,'')}`;
+      await dbSave('marks', id, { id, prn, subject, credits, marks, category: 'End-Sem' });
+      SoundFX.save(); showToast(`Saved ${marks}/100 in ${subject} for ${prn}`, 'success');
+    }
+    async function deleteMark(id) { await dbDelete('marks', id); SoundFX.delete(); showToast('Mark deleted.', 'info'); }
+
+    function selectDay(d) { SoundFX.click(); selectedDay = d; renderActiveTab(); }
+
+    /* -------------------------------------------------------------------
+       12. EXPOSE HANDLERS & BOOTSTRAP
+    ------------------------------------------------------------------- */
+    Object.assign(window, {
+      switchLoginRole, fillDemoPrn, handlePrnSubmit, cancelOnboarding,
+      saveStudentOnboarding, saveTeacherOnboarding, handleLogout,
+      openEditProfileModal, updateStudentProfile, updateTeacherProfile,
+      switchTab, selectDay, toggleSound, toggleMobileSidebar,
+      openApisModal, closeModal, fetchDailyQuote, lookupWikiConcept,
+      decodeRoomCode, filterFacultyCards, calcCgpa,
+      addTodoItem, toggleTodoItem, openEditTodoModal, saveEditedTodo, deleteTodoItem,
+      quickUpdateLectureStatus, openEditLectureModal, saveEditedLecture,
+      openExtraLectureModal, saveExtraLecture, deleteLecture,
+      executeLectureSwap, saveFacultyAvailability,
+      addExamNotification, deleteExam, addAnnouncement, deleteAnnouncement,
+      saveStudentMark, deleteMark, renderActiveTab
+    });
+
+    document.getElementById('prn-input').addEventListener('input', e => {
+      document.getElementById('prn-char-count').textContent = `${e.target.value.length}/10`;
+    });
+
+    document.getElementById('hero-logo-slot').innerHTML = getPccoeLogoSvg(180);
+    document.getElementById('onboarding-logo-slot').innerHTML = getPccoeLogoSvg(54);
+    document.getElementById('nav-logo-slot').innerHTML = getPccoeLogoSvg(44);
+
+    initFirebase();
+    fetchCampusWeather();
+    fetchDailyQuote(false);
+  </script>
+</body>
+</html>
